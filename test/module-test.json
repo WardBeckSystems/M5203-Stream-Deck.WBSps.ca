@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "streamdeck", "minModules": 6, "selectors": {".sd-key": 36, ".sd-knob": 6}}
+  ],
+  "rust": {"crates": ["wbs-streamdeck"]},
+  "api": [
+    {"path": "/api/streamdeck", "keys": ["page", "pages", "device"]}
+  ]
+}

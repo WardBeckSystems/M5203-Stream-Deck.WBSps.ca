@@ -1,0 +1,32 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The STREAM DECK rack (Stream-Deck.WBSps.ca/web/index.ts): PAGES, then the page's keys, screens and knobs. Materials
+   and ink from the theme tokens; a key is a little black screen, green and glowing while what it drives is on. */
+.sd-mod { gap: 4px; }
+.sd-mod .dm-name { max-width: none; }
+.sd-list { display: flex; flex-direction: column; gap: 2px; }
+.sd-pg { cursor: pointer; }
+.sd-pg:is(:hover, :focus-visible) { outline: 1px solid rgba(255, 59, 47, 0.55); outline-offset: 1px; }
+.sd-pg-empty { pointer-events: none; opacity: 0.35; }
+.sd-wheel { width: min(96px, 86%); }
+.sd-push-row { display: grid; grid-template-columns: 9px minmax(0, 1fr); gap: 5px; align-items: center; }
+.sd-push { white-space: normal; line-height: 1.05; font-size: 0.5rem; min-height: 30px; }
+.sd-lamp { width: 9px; height: 9px; border-radius: 50%; background: #3a3a3a; box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6); }
+.sd-lamp.lit { background: #4ade80; box-shadow: 0 0 6px #22c55e; }
+.sd-lamp.bad { background: #ef4444; box-shadow: 0 0 6px #dc2626; }
+.sd-keys { display: grid; grid-template-columns: repeat(var(--sd-cols, 2), minmax(0, 1fr)); gap: 5px; }
+.sd-key { position: relative; aspect-ratio: 1; padding: 4px 3px; border: 1px solid #000; border-radius: 6px; background: #050607;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 0 rgba(0, 0, 0, 0.6); cursor: pointer; display: flex;
+  align-items: center; justify-content: center; touch-action: none; }
+.sd-key .sd-ink { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.sd-key .sd-g { display: none; }
+.sd-key.lit .sd-r { display: none; }
+.sd-key.lit .sd-g { display: flex; }
+.sd-key.lit { box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.5), 0 0 10px rgba(34, 197, 94, 0.55); }
+.sd-key.held { transform: translateY(1px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.sd-key.sd-empty .sd-ink { opacity: 0.25; }
+.sd-editing .sd-key, .sd-editing .sd-knob { outline: 1px dashed rgba(250, 204, 21, 0.6); outline-offset: 1px; }
+.sd-knob-grp { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.sd-screen { width: 100%; display: flex; flex-direction: column; gap: 2px; background: #050607; padding: 2px; border-radius: 3px; }
+.sd-knob { width: min(64px, 70%); aspect-ratio: 1; cursor: grab; touch-action: none; border-radius: 50%; }
+.sd-knob:focus-visible { outline: 2px solid #38bdf8; }
+.ir-idle .sd-key, .ir-idle .sd-knob, .ir-idle .sd-pg { cursor: default; }
