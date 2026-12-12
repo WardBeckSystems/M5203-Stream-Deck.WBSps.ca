@@ -129,7 +129,7 @@ export class StreamDeckView {
   private knobHtml(i: number, k: DeckKnob | null, w: number): string {
     const cols = w * 8;
     return `<div class="wbs-mod-grp sd-knob-grp${deck.online ? '' : ' ir-idle'}" data-title="KNOB ${i + 1}">
-      <div class="sd-screen" data-sd-screen="${i}">${dotName(k ? k.label : 'NONE', cols, '', 'yellow')}<span class="sd-val">${dotName('--', cols, '', 'red')}</span></div>
+      <div class="sd-screen" data-sd-screen="${i}" data-cols="${cols}">${dotName(k ? k.label : 'NONE', cols, '', 'yellow')}<span class="sd-val">${dotName('--', cols, '', 'red')}</span></div>
       <div class="sd-knob" data-sd-knob="${i}" role="slider" tabindex="0" aria-label="${esc(k ? k.label : `knob ${i + 1}`)}" title="${esc(k ? `${k.label}: ${k.path}. Turn it; click it${k.home !== undefined ? ` for ${k.home}` : ''}${this.edit ? ' (EDIT: click to bind)' : ''}` : this.edit ? 'Empty: click to bind' : 'Empty')}">${wheelArt(`sdKnob${i}`)}</div>
     </div>`;
   }
@@ -147,7 +147,7 @@ export class StreamDeckView {
       const val = s.querySelector('.sd-val');
       const p = k ? deck.params?.find((x) => x.path === k.path) : undefined;
       const txt = k && v && v.page === deck.d.page ? shownValue(v.knobs[i]?.value, p) : '--';
-      const cols = +(s.querySelector('.dm-name') as HTMLElement | null)?.style.getPropertyValue('--dm-cols') || 8;
+      const cols = +(s.dataset.cols ?? 8);
       if (val && val.getAttribute('data-v') !== txt) { val.setAttribute('data-v', txt); val.innerHTML = dotName(txt, cols, '', k ? 'green' : 'red'); }
     });
   }
