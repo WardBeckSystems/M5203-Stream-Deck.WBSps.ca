@@ -13,11 +13,16 @@
 .sd-lamp { width: 9px; height: 9px; border-radius: 50%; background: #3a3a3a; box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6); }
 .sd-lamp.lit { background: #4ade80; box-shadow: 0 0 6px #22c55e; }
 .sd-lamp.bad { background: #ef4444; box-shadow: 0 0 6px #dc2626; }
-.sd-keys { display: grid; grid-template-columns: repeat(var(--sd-cols, 2), minmax(0, 1fr)); gap: 5px; }
-.sd-key { position: relative; aspect-ratio: 1; padding: 4px 3px; border: 1px solid #000; border-radius: 6px; background: #050607;
+.sd-deck { display: flex; flex-direction: column; }
+.sd-deck > .wbs-mod-grp:not(.sd-knob-grp) { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.sd-keys { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--sd-cols, 2), minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.sd-key { position: relative; min-height: 0; max-height: 100%; padding: 4px 3px; overflow: hidden; border: 1px solid #000; border-radius: 6px; background: #050607;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 0 rgba(0, 0, 0, 0.6); cursor: pointer; display: flex;
   align-items: center; justify-content: center; touch-action: none; }
-.sd-key .sd-ink { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.sd-key .sd-ink { display: flex; flex-direction: column; justify-content: center; gap: 2px; width: 100%; height: 100%; }
+.sd-key .dm-name { min-height: 0; }
+.sd-key .dm-name svg { width: 100%; height: auto; max-height: 100%; }
 .sd-key .sd-g { display: none; }
 .sd-key.lit .sd-r { display: none; }
 .sd-key.lit .sd-g { display: flex; }
@@ -25,8 +30,13 @@
 .sd-key.held { transform: translateY(1px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
 .sd-key.sd-empty .sd-ink { opacity: 0.25; }
 .sd-editing .sd-key, .sd-editing .sd-knob { outline: 1px dashed rgba(250, 204, 21, 0.6); outline-offset: 1px; }
-.sd-knob-grp { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.sd-knob-grp { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .sd-screen { width: 100%; display: flex; flex-direction: column; gap: 2px; background: #050607; padding: 2px; border-radius: 3px; }
-.sd-knob { width: min(64px, 70%); aspect-ratio: 1; cursor: grab; touch-action: none; border-radius: 50%; }
+.sd-knob { width: min(56px, 60%); aspect-ratio: 1; cursor: grab; touch-action: none; border-radius: 50%; }
 .sd-knob:focus-visible { outline: 2px solid #38bdf8; }
 .ir-idle .sd-key, .ir-idle .sd-knob, .ir-idle .sd-pg { cursor: default; }
+.sd-pages { display: flex; flex-direction: column; }
+.sd-pages .sd-wheel { flex: none; margin: 4px auto; }
+.sd-pages .wbs-keys { flex: none; }
+.sd-pages .wbs-key { min-height: 22px; flex: none; }
+.sd-pages .wbs-keys + .wbs-keys { margin-top: 4px; }
