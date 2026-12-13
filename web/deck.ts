@@ -10,9 +10,10 @@
  */
 
 import { ShownTimer } from '../../src/modules/visible-loop';
+import { tapBase } from '../../src/core/tap-base';
 
 /** The Tap's address. Why: the face polls the Tap's API. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 
 /** A key bound to a parameter, as the Tap keeps it. Why: the type of a page's key. */
 export interface DeckKey { label: string; path: string; mode: 'latch' | 'momentary' | 'action' | 'set'; value?: unknown }
