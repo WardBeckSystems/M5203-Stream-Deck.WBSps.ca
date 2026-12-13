@@ -30,4 +30,19 @@ These checks need no device.
 5. Connect a Stream Deck + XL on USB. Push PUSH TO STREAM DECK. Make sure that the lamp goes green and the keys show
    the page. Press a key on the device. Make sure that the screen follows.
 
-Last test by hand: no record.
+## Test on the device (Stream Deck + XL)
+
+Do these checks on a Stream Deck + XL ([#2](https://github.com/WardBeckSystems/Stream-Deck.WBSps.ca/issues/2)).
+During the test, watch `curl localhost:8467/api/streamdeck` → `device.found` and `device.error`.
+The code for each check is in `rust/src/deck.rs`.
+
+| Check | What to see | If it is wrong |
+|---|---|---|
+| Key images | The dot-matrix labels are the correct size and upright. A lit key is green with its rim. | `key_image` |
+| Knob direction and step | Turn a knob clockwise one detent. The on-screen knob turns clockwise by the same step. | The sign or scale of `by` at `EncoderTwist` |
+| Strip | The six value screens are above their six knobs and upright. The + XL turns its strip image (`rotate270`). | `rotate90` in place of `rotate270` |
+| Swipe | Swipe the strip right to left. The next page shows. | Swap the test `to.0 < from.0` at `TouchScreenSwipe` |
+| Unplug and replug | Unplug: the lamp goes red. Replug and push PUSH: the lamp goes green and the page shows. | When there is no read error, add a `list_devices` check each 2 s in the loop |
+| Smaller decks (5×3, 8×4) | The deck shows the top-left keys of the page. This is the wanted result. | `c < COLS && r < ROWS` in the key loop |
+
+Last test by hand: no record. Last test on the device: no record (no device was available on 2026-12-12).
