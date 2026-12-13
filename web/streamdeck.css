@@ -2,7 +2,6 @@
 /* The STREAM DECK rack (Stream-Deck.WBSps.ca/web/index.ts): PAGES, then the page's keys, screens and knobs. Materials
    and ink from the theme tokens; a key is a little black screen, green and glowing while what it drives is on. */
 .sd-mod { gap: 4px; }
-.sd-mod .dm-name { max-width: none; }
 .sd-list { display: flex; flex-direction: column; gap: 2px; }
 .sd-pg { cursor: pointer; }
 .sd-pg:is(:hover, :focus-visible) { outline: 1px solid rgba(255, 59, 47, 0.55); outline-offset: 1px; }
