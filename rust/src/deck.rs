@@ -148,7 +148,11 @@ fn run() {
                 }
             }
         }
-        let _ = d.flush();
+        // Why: some unplugs give empty reads and no read error; the write to the device then fails, so it counts too.
+        if let Err(e) = d.flush() {
+            wbs_log::warn("streamdeck", &format!("the Stream Deck went away (write): {e}"));
+            return fail(format!("the Stream Deck went away: {e}"));
+        }
     }
 }
 
