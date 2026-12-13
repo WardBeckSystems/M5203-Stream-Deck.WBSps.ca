@@ -1,8 +1,13 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! A 5 × 7 dot-matrix font: the key labels on the device in the XTM's own lettering (its red / green / yellow screens).
-//! Upper case, digits and the marks a label needs; anything else is a blank cell.
+//! A 5 × 7 dot-matrix font: the device shows the key labels in the lettering of the XTM's red, green and yellow screens.
+//! It has upper case, digits and the marks that a label needs. Other characters are a blank cell.
+//!
+//! Why a separate file: the font is data and has no USB code, so that it builds and has tests without the feature
+//! `device`. Used by: deck.rs (the keys and the strip).
 
-/// Seven rows of five dots (bit 4 = the left dot).
+/// Gives the glyph of `c`: seven rows of five dots (bit 4 = the left dot).
+///
+/// Why: `draw` makes the dots of each character from it.
 pub fn glyph(c: char) -> [u8; 7] {
     match c.to_ascii_uppercase() {
         'A' => [0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11],
@@ -63,7 +68,9 @@ pub fn glyph(c: char) -> [u8; 7] {
     }
 }
 
-/// Words broken onto lines of at most `cols` characters (a word longer than a line is cut).
+/// Breaks words into lines of max. `cols` characters. A word longer than a line is cut.
+///
+/// Why: a key shows its label on two lines of five characters.
 pub fn lines(text: &str, cols: usize) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for w in text.split_whitespace() {
@@ -79,8 +86,10 @@ pub fn lines(text: &str, cols: usize) -> Vec<String> {
     out
 }
 
-/// Every lit dot of `text` drawn at (x, y), `dot` pixels a dot pitch: calls `px(x, y)` for each pixel of each lit dot
-/// (a dot is `dot - 1` square, one pixel of gap).
+/// Draws each lit dot of `text` at (x, y), with a dot pitch of `dot` pixels. It calls `px(x, y)` for each pixel of
+/// each lit dot (a dot is `dot - 1` pixels square, with a gap of one pixel).
+///
+/// Why: the keys and the strip draw text into images of different sizes.
 pub fn draw(text: &str, x: i32, y: i32, dot: i32, mut px: impl FnMut(i32, i32)) {
     for (i, c) in text.chars().enumerate() {
         let g = glyph(c);

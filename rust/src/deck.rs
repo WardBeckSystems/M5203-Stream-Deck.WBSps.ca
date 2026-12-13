@@ -1,12 +1,17 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! PUSH TO STREAM DECK: the first Elgato Stream Deck on USB, driven by the Tap (elgato-streamdeck, MPL-2.0, as a
-//! library). Each key draws its label in the XTM's dot matrix (red; green and lit while what it drives is on); the
-//! Plus and Plus XL's screen strip shows each knob's name (yellow) and value (green). Keys, knobs and the strip's taps come back
-//! as presses and turns, exactly as the face's (crate::press, crate::turn); a swipe on the strip turns the page.
+//! PUSH TO STREAM DECK: the Tap drives the first Elgato Stream Deck on USB (elgato-streamdeck, MPL-2.0, as a library).
 //!
-//! The device's keys are taken row by row from the top left of the page's 9 × 4 (a 5 × 3 deck shows its first five
-//! columns and three rows). The + XL takes its strip as a 1200 × 100 region with the picture turned a quarter left (as
-//! the talktome headless client found, Apache-2.0).
+//! - Each key draws its label in the XTM's dot matrix: red, or green and lit while the control that it drives is on.
+//! - The screen strip of the Plus and the Plus XL shows the name (yellow) and the value (green) of each knob.
+//! - Keys, knobs and taps on the strip come back as presses and turns, the same as from the face (crate::press,
+//!   crate::turn). A swipe on the strip changes the page.
+//!
+//! The device takes its keys row by row from the top left of the page's 9 × 4. A 5 × 3 deck shows the first five
+//! columns and three rows. The + XL takes its strip as a 1200 × 100 region, with the picture turned 90° to the left
+//! (as the talktome headless client found, Apache-2.0).
+//!
+//! Why a separate file: the USB code builds only with the feature `device` (Linux needs libudev-dev). Used by: lib.rs
+//! (`push`).
 
 use elgato_streamdeck::images::{convert_image_with_format, ImageRect};
 use elgato_streamdeck::info::Kind;
@@ -17,17 +22,24 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+/// True while the device thread runs. Why: a second PUSH must not start a second thread.
 static RUNNING: AtomicBool = AtomicBool::new(false);
 
+/// The red screen: (lit dot, unlit dot). Why: the XTM's red dot-matrix colours.
 const RED: (Rgb<u8>, Rgb<u8>) = (Rgb([255, 59, 47]), Rgb([46, 10, 8]));
+/// The green screen: (lit dot, unlit dot). Why: a lit key and the knob values.
 const GREEN: (Rgb<u8>, Rgb<u8>) = (Rgb([74, 222, 128]), Rgb([8, 34, 16]));
+/// The yellow screen: (lit dot, unlit dot). Why: the knob names (yellow = user label).
 const YELLOW: (Rgb<u8>, Rgb<u8>) = (Rgb([250, 204, 21]), Rgb([40, 32, 4]));
 
+/// Sets the device state to not found, with the error. Why: the face's PUSH lamp shows the error.
 fn fail(e: impl std::fmt::Display) {
     crate::set_device(json!({"found": false, "pushed": false, "kind": "", "serial": "", "error": e.to_string()}));
 }
 
-/// Find the device and run it (once: a second PUSH while it runs draws it again).
+/// Finds the device and runs it in a thread (only one thread: a second PUSH while it runs draws it again).
+///
+/// Why: POST `push` (PUSH TO STREAM DECK) calls it through crate::push.
 pub fn push() {
     crate::bump();
     if RUNNING.swap(true, Ordering::AcqRel) {
@@ -39,6 +51,9 @@ pub fn push() {
     }).ok();
 }
 
+/// Opens the device, then reads its input and draws the page until the device goes away.
+///
+/// Why: the device thread's loop. The device draws again at each change and four times each second for the values.
 fn run() {
     let hid = match new_hidapi() {
         Ok(h) => h,
@@ -48,7 +63,7 @@ fn run() {
         return fail("no Stream Deck on USB (Linux: the udev rule for vendor 0fd9 lets the Tap open it)");
     };
     let d = match StreamDeck::connect(&hid, kind, &serial) {
-        #[allow(clippy::arc_with_non_send_sync)] // one thread: get_reader() wants an Arc
+        #[allow(clippy::arc_with_non_send_sync)] // One thread only: get_reader() needs an Arc.
         Ok(d) => Arc::new(d),
         Err(e) => return fail(format!("{kind:?} {serial}: {e}")),
     };
@@ -62,7 +77,7 @@ fn run() {
     let mut seen_rev = u64::MAX;
     let mut last_draw = Instant::now() - Duration::from_secs(1);
     loop {
-        // input: keys, knobs, the strip
+        // The input: keys, knobs, the strip.
         match reader.read(Some(Duration::from_millis(50))) {
             Ok(updates) => {
                 for u in updates {
@@ -89,12 +104,12 @@ fn run() {
                 }
             }
             Err(e) => {
-                // unplugged: say so; PUSH again finds it
+                // Unplugged: report it. A new PUSH finds the device again.
                 wbs_log::warn("streamdeck", &format!("the Stream Deck went away: {e}"));
                 return fail(format!("the Stream Deck went away: {e}"));
             }
         }
-        // draw what changed: on every change, and four times a second for the values
+        // Draw what changed: at each change, and four times each second for the values.
         let rev = crate::rev();
         if rev == seen_rev && last_draw.elapsed() < Duration::from_millis(250) {
             continue;
@@ -137,7 +152,9 @@ fn run() {
     }
 }
 
-/// One key: its label in dot matrix, two lines of five, centred; empty: black.
+/// Draws one key: its label in dot matrix, two lines of five characters, in the centre. An empty key is black.
+///
+/// Why: the device's keys look like the face's keys.
 fn key_image(kind: Kind, label: &str, bound: bool, lit: bool) -> RgbImage {
     let n = kind.key_image_format().size.0 as u32;
     let mut img = RgbImage::from_pixel(n, n, Rgb([5, 6, 7]));
@@ -147,14 +164,14 @@ fn key_image(kind: Kind, label: &str, bound: bool, lit: bool) -> RgbImage {
     let (on, off) = if lit { GREEN } else { RED };
     let lines = crate::font::lines(&label.to_uppercase(), 5);
     let lines: Vec<String> = lines.into_iter().take(2).collect();
-    // a dot pitch that fits five characters across the key (6 dots a character)
+    // A dot pitch that fits five characters across the key (6 dots for each character).
     let dot = ((n as i32 - 8) / 30).max(1);
     let lh = 8 * dot;
     let y0 = (n as i32 - lh * lines.len() as i32) / 2;
     for (i, l) in lines.iter().enumerate() {
         let w = l.chars().count() as i32 * 6 * dot - dot;
         let x0 = (n as i32 - w) / 2;
-        // the unlit dots of the cells first, then the lit ones (the screens' look)
+        // First the unlit dots of the cells, then the lit dots (as the screens look).
         for ch in 0..l.chars().count() as i32 {
             for r in 0..7 {
                 for b in 0..5 {
@@ -165,7 +182,7 @@ fn key_image(kind: Kind, label: &str, bound: bool, lit: bool) -> RgbImage {
         crate::font::draw(l, x0, y0 + i as i32 * lh, dot, |x, y| put(&mut img, x, y, on));
     }
     if lit {
-        // the glow: a green rim
+        // The glow: a green edge.
         for t in 0..2u32 {
             for x in 0..n {
                 img.put_pixel(x, t, on);
@@ -178,7 +195,9 @@ fn key_image(kind: Kind, label: &str, bound: bool, lit: bool) -> RgbImage {
     img
 }
 
-/// The + and + XL's strip: a piece over each knob, its name (yellow) over its value (green).
+/// Draws the strip of the + and the + XL: one part above each knob, its name (yellow) above its value (green).
+///
+/// Why: the knobs on the device show the same name and value as on the face. Other decks have no strip (None).
 fn strip_image(kind: Kind, page: &Value, now: &Value) -> Option<RgbImage> {
     let (w, h) = match kind {
         Kind::Plus => (800u32, 100u32),
@@ -208,7 +227,7 @@ fn strip_image(kind: Kind, page: &Value, now: &Value) -> Option<RgbImage> {
         let dot = 2;
         crate::font::draw(&name, x0, 14, dot, |x, y| put(&mut img, x, y, YELLOW.0));
         crate::font::draw(&val, x0, 54, 3, |x, y| put(&mut img, x, y, GREEN.0));
-        // the line between pieces
+        // The line between the parts.
         if k > 0 {
             for y in 8..h - 8 {
                 put(&mut img, k as i32 * piece as i32, y as i32, Rgb([40, 40, 40]));
@@ -218,12 +237,14 @@ fn strip_image(kind: Kind, page: &Value, now: &Value) -> Option<RgbImage> {
     Some(img)
 }
 
+/// Sets one pixel when it is in the image. Why: the font can draw past the edge.
 fn put(img: &mut RgbImage, x: i32, y: i32, c: Rgb<u8>) {
     if x >= 0 && y >= 0 && (x as u32) < img.width() && (y as u32) < img.height() {
         img.put_pixel(x as u32, y as u32, c);
     }
 }
 
+/// Fills one dot (`dot - 1` pixels square). Why: the unlit dots of a key.
 fn fill(img: &mut RgbImage, x: i32, y: i32, dot: i32, c: Rgb<u8>) {
     for dy in 0..(dot - 1).max(1) {
         for dx in 0..(dot - 1).max(1) {

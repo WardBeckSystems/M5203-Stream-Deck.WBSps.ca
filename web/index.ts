@@ -1,42 +1,56 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The STREAM DECK rack (CONTROL → STREAM DECK; user, 2026-12-12: "a panel that is page 1 … modules 2 buttons wide …
- * 4 tall a little screen and a knob", "make one of each and then make an editor … a bunch of pages with a scroll wheel
- * like the presets in the logic", "there will need to be a PUSH TO STREAM DECK").
+ * The face of the STREAM DECK rack (CONTROL → STREAM DECK).
  *
- * Ten modules wide: PAGES, then the page as the Stream Deck + XL has it, 9 keys across and 4 down: four modules two keys
- * wide and one a key wide, each with its little screen and knob (the narrow one two: knobs 5 and 6).
+ * Why: the user asked for it (user, 2026-12-12: "a panel that is page 1 … modules 2 buttons wide … 4 tall a little
+ * screen and a knob", "make one of each and then make an editor … a bunch of pages with a scroll wheel like the
+ * presets in the logic", "there will need to be a PUSH TO STREAM DECK"). This file draws the rack and sends the
+ * user's clicks. deck.ts holds the state.
  *
- * PAGES
- *   the list   five pages a screen, the one shown green; click one to show it (EDIT on: click it to rename it)
- *   wheel      the M475A's wheel, as on the M5200: a detent a page
- *   EDIT       on: a key or knob clicked is bound (a parameter of any module, how it acts, its label) instead of pressed
- *   NEW · DEL  a blank page after this one · this page deleted (asks)
- *   PUSH TO STREAM DECK   the pages onto the device (USB, driven by the Tap); its lamp green while the device runs them
- * A key: its label on a little screen, green and glowing while what it drives is on. A knob: turned, its number moves a
- * step a detent; clicked, back to its home. The screen above it: its name and value.
+ * The rack is ten modules wide: PAGES, then the page as the Stream Deck + XL has it, 9 keys across and 4 down. That is
+ * four modules two keys wide and one module one key wide. Each module has its small screen and knob (the narrow module
+ * has two: knobs 5 and 6).
+ *
+ * PAGES:
+ * - The list: five pages on each screen; the page shown is green. Click a page to show it (with EDIT on: to rename it).
+ * - The wheel: the M475A's wheel, as on the M5200: one page for each detent.
+ * - EDIT: when on, a click on a key or knob binds it (a parameter of a module, how it acts, its label). It does not press it.
+ * - NEW · DEL: adds a blank page after this page · deletes this page (it asks first).
+ * - PUSH TO STREAM DECK: sends the pages to the device (USB, driven by the Tap). The lamp is green while the device runs them.
+ *
+ * A key: its label on a small screen, green with a glow while the control that it drives is on.
+ * A knob: a turn moves its number one step for each detent; a click sets it to its home. The screen above it shows
+ * its name and value.
+ *
+ * Used by: the XTM's src/app.ts (StreamDeckView).
  */
 
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { dotName, twoLines } from '../../src/views/xtm/lib/dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
-import { wheelArt } from '../../Monitor.WBSps.ca/web';
+import { wheelArt } from '../../src/modules/wheel-art';
 import { deck, blank, COLS, ROWS, type DeckKey, type DeckKnob, type DeckPage, type ParamInfo } from './deck';
 
+/** Escapes text for HTML. Why: labels and paths go into innerHTML. */
 const esc = (v: unknown): string =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-/** the page's modules: their first column and width (4 × 2 + 1 = the device's 9 columns), and their knobs */
+/** The page's modules: the first column, the width (4 × 2 + 1 = the device's 9 columns) and the knobs. Why: the layout of the device. */
 const MODS: { c: number; w: number; knobs: number[] }[] = [
   { c: 0, w: 2, knobs: [0] }, { c: 2, w: 2, knobs: [1] }, { c: 4, w: 2, knobs: [2] }, { c: 6, w: 2, knobs: [3] }, { c: 8, w: 1, knobs: [4, 5] },
 ];
+/** The pages on each screen of the list. Why: the list's height. */
 const LIST = 5;
+/** The characters on each line of a key. Why: the key's width. */
 const KEY_COLS = 5;
+/** The degrees of one detent of the PAGES wheel. Why: one page for each detent. */
 const DETENT = 36;
+/** The LEDs round the wheel. Why: the same number as the M475A wheel drawing. */
 const LEDS = 25;
+/** Gives the index of the key at column c, row r. Why: the keys are kept row by row. */
 const at = (c: number, r: number) => r * COLS + c;
 
-/** a number as the knob's screen shows it */
+/** Gives a value as the knob's screen shows it (with its unit). Why: the screen has few characters. */
 function shownValue(v: unknown, p?: ParamInfo): string {
   if (typeof v === 'number') {
     const unit = p?.unit ? ` ${p.unit}` : '';
@@ -47,6 +61,11 @@ function shownValue(v: unknown, p?: ParamInfo): string {
   return v === null || v === undefined ? '--' : String(v).toUpperCase();
 }
 
+/**
+ * The STREAM DECK rack's view: it draws PAGES and the five deck modules and handles the clicks, the wheel and the knobs.
+ *
+ * Why: src/app.ts makes one view for the rack's element.
+ */
 export class StreamDeckView {
   private edit = false;
   private spin = 0;
@@ -55,6 +74,7 @@ export class StreamDeckView {
 
   constructor(private el: HTMLElement) {}
 
+  /** Connects the view to the state and the events, and draws it. Why: one call gives a rack that is ready. */
   build(): this {
     deck.onChange(() => this.render());
     deck.onValues(() => this.paintValues());
@@ -69,14 +89,16 @@ export class StreamDeckView {
     return this;
   }
 
+  /** The page shown (a blank page when there is none). Why: each draw reads it. */
   private get page(): DeckPage { return deck.d.pages[deck.d.page] ?? blank('PAGE 1'); }
 
+  /** Draws the whole rack again. Why: the pages, the page shown or EDIT changed. Not while a menu or keyboard is open. */
   private render(): void {
     if (document.querySelector('.dm-menu, .dm-kbd')) return;
     const on = deck.online;
     const idle = on ? '' : ' ir-idle';
     const p = this.page;
-    // the list keeps the page shown in view
+    // The list keeps the page shown in view.
     if (deck.d.page < this.listTop || deck.d.page >= this.listTop + LIST) this.listTop = Math.floor(deck.d.page / LIST) * LIST;
     const rows = Array.from({ length: LIST }, (_, i) => {
       const n = this.listTop + i, pg = deck.d.pages[n];
@@ -118,6 +140,7 @@ export class StreamDeckView {
     this.paintValues();
   }
 
+  /** Gives the HTML of one key (red and green ink; CSS shows one). Why: render draws 36 keys. */
   private keyHtml(i: number, k: DeckKey | null): string {
     const lines = k ? twoLines(k.label || k.path, KEY_COLS) : ['', ''];
     const title = k ? `${k.label}: ${k.path} (${k.mode})${this.edit ? ', click to bind' : ''}` : this.edit ? 'Empty: click to bind' : 'Empty';
@@ -126,6 +149,7 @@ export class StreamDeckView {
       <span class="sd-ink sd-g">${lines.map((t) => dotName(t || ' ', KEY_COLS, '', 'green')).join('')}</span></button>`;
   }
 
+  /** Gives the HTML of one knob with its screen. Why: render draws 6 knobs. */
   private knobHtml(i: number, k: DeckKnob | null, w: number): string {
     const cols = w * 8;
     return `<div class="wbs-mod-grp sd-knob-grp${deck.online ? '' : ' ir-idle'}" data-title="KNOB ${i + 1}">
@@ -134,7 +158,7 @@ export class StreamDeckView {
     </div>`;
   }
 
-  /** lit keys and the knobs' values, every poll (no full redraw) */
+  /** Paints the lit keys and the knobs' values. Why: each poll changes them; a full redraw is not necessary. */
   private paintValues(): void {
     const v = deck.v;
     this.el.querySelectorAll<HTMLElement>('[data-sd-key]').forEach((b) => {
@@ -152,6 +176,7 @@ export class StreamDeckView {
     });
   }
 
+  /** Turns the wheel's rotor and lights its LEDs to the page shown. Why: the wheel shows where the page is in the list. */
   private paintWheel(): void {
     const w = this.el.querySelector<HTMLElement>('.sd-wheel');
     if (!w) return;
@@ -161,7 +186,11 @@ export class StreamDeckView {
     w.querySelectorAll('.wr-hp-leds circle').forEach((c, i) => c.classList.toggle('lit', i <= lit));
   }
 
-  /** the PAGES wheel: dragged round (a page a detent), a mouse wheel's notch, or the arrow keys */
+  /**
+   * Connects the PAGES wheel and the knobs: a drag round, a notch of the mouse wheel, or the arrow keys.
+   *
+   * Why: the wheel changes the page (one page for each detent); a knob moves one step for each detent.
+   */
   private wheel(w: HTMLElement): void {
     const turn = (d: number) => {
       const to = Math.min(Math.max(0, deck.d.page + d), deck.d.pages.length - 1);
@@ -194,7 +223,7 @@ export class StreamDeckView {
       if (!d) return;
       e.preventDefault(); this.spin += d * DETENT; turn(d); this.paintWheel();
     });
-    // the knobs: a mouse wheel's notch or a drag round, a step a detent
+    // The knobs: a notch of the mouse wheel or a drag round, one step for each detent.
     this.el.querySelectorAll<HTMLElement>('[data-sd-knob]').forEach((k) => {
       const i = +k.dataset.sdKnob!;
       let n = 0, kl: number | null = null, ka = 0, moved = false, rot = 0;
@@ -221,6 +250,7 @@ export class StreamDeckView {
     });
   }
 
+  /** A key pressed: POST press down. Why: MOMENTARY keys are on while held. */
   private down(e: PointerEvent): void {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sd-key]');
     if (!b || this.edit || !deck.online) return;
@@ -232,6 +262,7 @@ export class StreamDeckView {
     this.paintValues();
   }
 
+  /** A key released: POST press up. Why: MOMENTARY keys go off when released. */
   private up(e: PointerEvent): void {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sd-key]');
     if (!b) return;
@@ -241,6 +272,7 @@ export class StreamDeckView {
     this.paintValues();
   }
 
+  /** Handles a click: EDIT, PUSH, NEW, DEL, a page, or a key or knob (bind with EDIT, else push the knob home). Why: one listener for the rack. */
   private click(e: Event): void {
     const t = e.target as HTMLElement;
     if (!deck.online) return;
@@ -284,7 +316,7 @@ export class StreamDeckView {
     }
   }
 
-  /** the page shown, changed and saved */
+  /** Changes the page shown with `f` and saves all pages. Why: each edit of the page. */
   private change(f: (p: DeckPage) => void): void {
     const pages: DeckPage[] = JSON.parse(JSON.stringify(deck.d.pages));
     const p = pages[deck.d.page];
@@ -293,7 +325,7 @@ export class StreamDeckView {
     deck.savePages(pages);
   }
 
-  /** EDIT: pick a module, then one of its parameters, then (a switch) how it acts, then its label */
+  /** EDIT: opens the menus to pick a module, then one of its parameters of the given kinds. Why: bindKey and bindKnob use it. */
   private async pick(anchor: HTMLElement, kinds: string[], title: string, done: (p: ParamInfo | null) => void): Promise<void> {
     if (dotMenuOpenFrom(anchor)) { closeDotMenu(); return; }
     const all = (await deck.loadParams()).filter((p) => kinds.includes(p.kind));
@@ -305,6 +337,7 @@ export class StreamDeckView {
     }, undefined, title);
   }
 
+  /** EDIT: binds key `i`: a parameter, then how it acts (or the value it sets), then its label. Why: the editor of a key. */
   private async bindKey(anchor: HTMLElement, i: number): Promise<void> {
     await this.pick(anchor, ['bool', 'action', 'enum'], `KEY ${i + 1}`, (p) => {
       if (!p) { this.change((pg) => { pg.keys[i] = null; }); return; }
@@ -323,6 +356,7 @@ export class StreamDeckView {
     });
   }
 
+  /** EDIT: binds knob `i` to a number parameter, then its label. Why: the editor of a knob. */
   private async bindKnob(anchor: HTMLElement, i: number): Promise<void> {
     await this.pick(anchor, ['number'], `KNOB ${i + 1}`, (p) => {
       if (!p) { this.change((pg) => { pg.knobs[i] = null; }); return; }
@@ -331,6 +365,7 @@ export class StreamDeckView {
     });
   }
 
+  /** Gives the API call of the control under the pointer. Why: the API hover shows how to drive each control. */
   private apiOf(el: Element): ApiTarget | null {
     if (!this.el.contains(el)) return null;
     const h = el as HTMLElement;

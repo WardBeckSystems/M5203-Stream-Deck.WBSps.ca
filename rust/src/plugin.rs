@@ -1,16 +1,23 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! STREAM DECK plugs in /api/streamdeck (its pages, the device) and /api/streamdeck/values (the page shown, polled).
+//! The plugin for the Tap host: the routes /api/streamdeck (the pages, the device) and /api/streamdeck/values (the
+//! page shown, polled), the devices list and the `streamdeck/page` parameter.
+//!
+//! Why a separate file: the host contract (wbs-plugin) stays apart from the rack's state. Used by: lib.rs (`plug`),
+//! the host (it calls `wbs_streamdeck::plug`).
 
 use wbs_plugin::reply::loads_obj;
 use wbs_plugin::{json_reply, Plugin, RouteResult};
 
+/// The STREAM DECK plugin. Why: the host routes /api/streamdeck to it.
 struct StreamDeckPlugin;
 
 impl Plugin for StreamDeckPlugin {
     wbs_plugin::endpoints!();
+    /// The plugin's name. Why: the host lists and logs plugins by name.
     fn name(&self) -> &'static str {
         "streamdeck"
     }
+    /// One device: the control surface, on while a Stream Deck is found. Why: the devices list (Discovery, NMOS) shows it.
     fn devices(&self) -> Vec<wbs_plugin::Device> {
         let s = crate::status();
         vec![wbs_plugin::Device {
@@ -24,6 +31,7 @@ impl Plugin for StreamDeckPlugin {
             extra: serde_json::json!({"page": s["page"], "pages": s["pages"].as_array().map_or(0, Vec::len), "device": s["device"]}),
         }]
     }
+    /// Answers GET /api/streamdeck and GET /api/streamdeck/values. Why: the face's polls.
     fn get(&self, path: &str, _query: &str) -> Option<RouteResult> {
         match path {
             "/api/streamdeck" => Some(Ok(json_reply(&crate::status()))),
@@ -31,19 +39,24 @@ impl Plugin for StreamDeckPlugin {
             _ => None,
         }
     }
+    /// Answers POST /api/streamdeck. Why: the face, the editor and the API card change the rack here.
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
         (path == "/api/streamdeck").then(|| loads_obj(body).and_then(|d| crate::post(&d)).map(|v| json_reply(&v)))
     }
 }
 
-/// Plug STREAM DECK into the host.
+/// Plugs STREAM DECK into the host, declares its parameter and reads the saved pages.
+///
+/// Why: the host calls it at the start.
 pub fn plug() {
     wbs_plugin::register(&StreamDeckPlugin);
     wbs_plugin::params::declare(params());
     crate::start();
 }
 
-/// Its own parameters (IS-07, IS-12, the API card, LOGIC): the page shown.
+/// Gives the rack's own parameters: the page shown (`streamdeck/page`).
+///
+/// Why: IS-07, IS-12, the API card and LOGIC can then change the page.
 pub fn params() -> Vec<wbs_plugin::params::Param> {
     use wbs_plugin::params::Param;
     vec![Param::number("streamdeck", "streamdeck/page", "STREAM DECK · PAGE", 0.0, (crate::MAX_PAGES - 1) as f64, "", 1.0)

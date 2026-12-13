@@ -1,22 +1,33 @@
 # Test: STREAM DECK
 
-## Automated
+## Automated test
 
-From the XTM ([XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca)):
+Run this command in the XTM ([XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca)):
 
 ```sh
 node tools/module-test.mjs Stream-Deck.WBSps.ca
 ```
 
-It runs [test/module-test.json](test/module-test.json): `cargo test -p wbs-streamdeck` (pages cleaned, presses and
-turns, the font), the XTM headless on CONTROL → STREAM DECK, and `GET /api/streamdeck` when the Tap answers.
+The command uses [test/module-test.json](test/module-test.json). It checks these items:
 
-## By hand
+| Check | What it checks |
+|---|---|
+| `cargo test -p wbs-streamdeck` | The default pages (3 pages, 36 keys, 6 knobs). A page from the editor made complete. The pages wrap round. The font (words in lines, the dots of a character). |
+| The XTM, headless, on CONTROL → STREAM DECK | Min. 6 modules, 36 `.sd-key`, 6 `.sd-knob` |
+| `GET /api/streamdeck` (only when the Tap answers) | The keys `page`, `pages`, `device` |
 
-1. CONTROL → STREAM DECK: PAGES and five modules (four two keys wide, one a key wide), INTERCOM shown green.
-2. Turn the PAGES wheel: CONSOLE, then PAGE 3; the keys follow.
-3. EDIT, click an empty key on PAGE 3: pick a module, a switch, LATCH, a label. EDIT off; press it: it lights green and
-   the control it drives flips.
-4. A knob bound to a level: turn it, its screen and the control follow; click it, back home.
-5. With a Stream Deck + XL on USB: PUSH TO STREAM DECK, the lamp goes green, the keys show the page; press one on the
-   device and the screen follows.
+These checks need no device.
+
+## Test by hand
+
+1. Open CONTROL → STREAM DECK. Make sure that PAGES and five modules show (four two keys wide, one a key wide), and
+   that INTERCOM is green.
+2. Turn the PAGES wheel. Make sure that CONSOLE shows, then PAGE 3, and that the keys follow.
+3. Push EDIT, then click an empty key on PAGE 3. Pick a module, a switch, LATCH and a label. Push EDIT again to stop.
+   Press the key. Make sure that it lights green and the control that it drives changes.
+4. Turn a knob that is bound to a level. Make sure that its screen and the control follow. Click it. Make sure that
+   it goes back to its home.
+5. Connect a Stream Deck + XL on USB. Push PUSH TO STREAM DECK. Make sure that the lamp goes green and the keys show
+   the page. Press a key on the device. Make sure that the screen follows.
+
+Last test by hand: no record.
