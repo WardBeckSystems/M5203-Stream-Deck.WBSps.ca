@@ -30,6 +30,7 @@ import { dotName, twoLines } from '../../src/views/xtm/lib/dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 import { wheelArt } from '../../src/modules/wheel-art';
+import { knobDrag, wheelNotches } from '../../src/modules/knob-drag';
 import { deck, blank, COLS, ROWS, type DeckKey, type DeckKnob, type DeckPage, type ParamInfo } from './deck';
 
 /** Escapes text for HTML. Why: labels and paths go into innerHTML. */
@@ -187,7 +188,8 @@ export class StreamDeckView {
   }
 
   /**
-   * Connects the PAGES wheel and the knobs: a drag round, a notch of the mouse wheel, or the arrow keys.
+   * Connects the PAGES wheel and the knobs: a drag up / down (the drag law, src/modules/knob-drag.ts), a notch of the
+   * mouse wheel, or the arrow keys.
    *
    * Why: the wheel changes the page (one page for each detent); a knob moves one step for each detent.
    */
@@ -203,50 +205,37 @@ export class StreamDeckView {
       while (Math.abs(notch) >= 100) { const d = Math.sign(notch); notch -= d * 100; this.spin += d * DETENT; turn(d); }
       this.paintWheel();
     }, { passive: false });
-    let last: number | null = null, acc = 0;
-    const angle = (e: PointerEvent) => { const r = w.getBoundingClientRect(); return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI; };
-    w.addEventListener('pointerdown', (e) => { e.stopPropagation(); last = angle(e); acc = 0; w.setPointerCapture(e.pointerId); });
-    w.addEventListener('pointermove', (e) => {
-      if (last === null) return;
-      const a = angle(e);
-      let d = a - last;
-      if (d > 180) d -= 360; else if (d < -180) d += 360;
-      last = a; this.spin += d; acc += d;
-      while (Math.abs(acc) >= DETENT) { const s = Math.sign(acc); acc -= s * DETENT; turn(s); }
-      this.paintWheel();
+    // The drag law (src/modules/knob-drag.ts): a detent for each 24 px up (clockwise: the next page) or down.
+    w.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      if (e.button > 0) return;
+      knobDrag(e, w, { steps: Infinity, from: 0, to: (_i, d) => { this.spin += d * DETENT; turn(d); this.paintWheel(); } });
     });
-    const end = (e: Event) => { e.stopPropagation(); last = null; };
-    w.addEventListener('pointerup', end);
-    w.addEventListener('pointercancel', end);
     w.addEventListener('keydown', (e) => {
       const d = ({ ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 } as Record<string, number>)[e.key];
       if (!d) return;
       e.preventDefault(); this.spin += d * DETENT; turn(d); this.paintWheel();
     });
-    // The knobs: a notch of the mouse wheel or a drag round, one step for each detent.
+    // The knobs: a notch of the mouse wheel or a drag up / down, one step for each detent.
     this.el.querySelectorAll<HTMLElement>('[data-sd-knob]').forEach((k) => {
       const i = +k.dataset.sdKnob!;
-      let n = 0, kl: number | null = null, ka = 0, moved = false, rot = 0;
+      let moved = false, rot = 0;
       const rotor = () => k.querySelector('.wr-hp-rotor')?.setAttribute('transform', `rotate(${(rot % 360).toFixed(1)})`);
       const step = (d: number) => { if (!this.edit) deck.post({ turn: { knob: i, by: d } }); };
       k.addEventListener('wheel', (e) => {
         e.preventDefault();
-        n += e.deltaMode ? e.deltaY * 40 : e.deltaY;
-        while (Math.abs(n) >= 100) { const d = -Math.sign(n); n += d * 100; rot += d * 15; step(d); }
-        rotor();
+        const d = wheelNotches(e); // a notch a step, up = clockwise (the drag law)
+        if (!d) return;
+        rot += d * 15; step(d); rotor();
       }, { passive: false });
-      const ang = (e: PointerEvent) => { const r = k.getBoundingClientRect(); return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI; };
-      k.addEventListener('pointerdown', (e) => { e.stopPropagation(); kl = ang(e); ka = 0; moved = false; k.setPointerCapture(e.pointerId); });
-      k.addEventListener('pointermove', (e) => {
-        if (kl === null) return;
-        const a = ang(e);
-        let d = a - kl;
-        if (d > 180) d -= 360; else if (d < -180) d += 360;
-        kl = a; ka += d; rot += d;
-        while (Math.abs(ka) >= 15) { const s = Math.sign(ka); ka -= s * 15; moved = true; step(s); }
-        rotor();
+      // The drag law: a step for each 24 px up (clockwise) or down; a tap is a click (its home).
+      k.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (e.button > 0) return;
+        moved = false;
+        knobDrag(e, k, { steps: Infinity, from: 0, to: (_i, d) => { moved = true; rot += d * 15; step(d); rotor(); } });
       });
-      k.addEventListener('pointerup', (e) => { e.stopPropagation(); kl = null; if (moved) e.preventDefault(); k.dataset.moved = moved ? '1' : ''; });
+      k.addEventListener('pointerup', (e) => { e.stopPropagation(); if (moved) e.preventDefault(); k.dataset.moved = moved ? '1' : ''; });
     });
   }
 
