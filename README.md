@@ -3,8 +3,8 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **M5203 Stream Deck Keys** | KEYS AND KNOBS FOR ANY CONTROL | [#streamdeck](https://xtm.wbsps.ca/#streamdeck) | new module | [wbs-streamdeck](https://github.com/WardBeckSystems/Stream-Deck.WBSps.ca/tree/main/rust/src) |
-| **M5203 Stream Deck Pages** | THE PAGES OF THE STREAM DECK | [#streamdeck](https://xtm.wbsps.ca/#streamdeck) | new module | [wbs-streamdeck](https://github.com/WardBeckSystems/Stream-Deck.WBSps.ca/tree/main/rust/src) |
+| **M5203 Stream Deck Keys** | KEYS AND KNOBS FOR ANY CONTROL | [#streamdeck](https://xtm.wbsps.ca/#streamdeck) | new module | [wbs-streamdeck](https://github.com/WardBeckSystems/M5203-Stream-Deck.WBSps.ca/tree/main/rust/src) |
+| **M5203 Stream Deck Pages** | THE PAGES OF THE STREAM DECK | [#streamdeck](https://xtm.wbsps.ca/#streamdeck) | new module | [wbs-streamdeck](https://github.com/WardBeckSystems/M5203-Stream-Deck.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
 STREAM DECK (model number **M5203**, on each of its faces) holds pages of keys and knobs. Each key and knob is bound to a control of the Ward-Beck Audio Tap.
@@ -152,7 +152,7 @@ All of them, with their values now: `GET /api/params`.
 <!-- made:hooks -->
 ### DSP and engine
 
-Crate [`wbs-streamdeck`](https://github.com/WardBeckSystems/Stream-Deck.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-streamdeck`](https://github.com/WardBeckSystems/M5203-Stream-Deck.WBSps.ca/tree/main/rust/src)
 
 | Public item | What it does |
 |---|---|

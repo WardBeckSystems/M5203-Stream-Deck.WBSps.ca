@@ -32,7 +32,7 @@ These checks need no device.
 
 ## Test on the device (Stream Deck + XL)
 
-Do these checks on a Stream Deck + XL ([#2](https://github.com/WardBeckSystems/Stream-Deck.WBSps.ca/issues/2)).
+Do these checks on a Stream Deck + XL ([#2](https://github.com/WardBeckSystems/M5203-Stream-Deck.WBSps.ca/issues/2)).
 During the test, watch `curl localhost:8467/api/streamdeck` → `device.found` and `device.error`.
 The code for each check is in `rust/src/deck.rs`.
 
