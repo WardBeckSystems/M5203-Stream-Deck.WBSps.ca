@@ -84,7 +84,7 @@ blank page.
 <!-- made:io -->
 In: data only, no audio; out: data only, no audio.
 
-Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `streamdeck/page` is `GetStreamdeckPage` and `SetStreamdeckPage`.
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `streamdeck/page` is `GetStreamdeckPage` and `SetStreamdeckPage`; by OSC, the address `/streamdeck/page`.
 <!-- /made:io -->
 
 ## API
