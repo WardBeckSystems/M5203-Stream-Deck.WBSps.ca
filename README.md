@@ -1,5 +1,12 @@
 # STREAM DECK
 
+<!-- made:top -->
+| Module | What it does | Live module | Archive document | Core code |
+|---|---|---|---|---|
+| **M5203 Stream Deck Keys** | KEYS AND KNOBS FOR ANY CONTROL | [#streamdeck](https://xtm.wbsps.ca/#streamdeck) | new module | [wbs-streamdeck](https://github.com/WardBeckSystems/Stream-Deck.WBSps.ca/tree/main/rust/src) |
+| **M5203 Stream Deck Pages** | THE PAGES OF THE STREAM DECK | [#streamdeck](https://xtm.wbsps.ca/#streamdeck) | new module | [wbs-streamdeck](https://github.com/WardBeckSystems/Stream-Deck.WBSps.ca/tree/main/rust/src) |
+<!-- /made:top -->
+
 STREAM DECK (model number **M5203**, on each of its faces) holds pages of keys and knobs. Each key and knob is bound to a control of the Ward-Beck Audio Tap.
 
 - The XTM shows the pages under **CONTROL → STREAM DECK**.
@@ -13,6 +20,50 @@ STREAM DECK (model number **M5203**, on each of its faces) holds pages of keys a
 |---|---|
 | PAGES | The pages, five on each screen; the page shown is green. The wheel (one page for each detent). EDIT, NEW, DEL. PUSH TO STREAM DECK and its lamp. |
 | Four modules two keys wide, one module one key wide | The page as the device has it: 9 columns × 4 rows of keys. Each module has a small screen and a knob below it (the narrow module has two: knobs 5 and 6). |
+
+## Front
+
+<!-- made:front -->
+<img src="docs/front.png" alt="The front of the M5203 Stream Deck Keys" height="420">
+<img src="docs/front-m5203-pages.png" alt="The front of the M5203 Stream Deck Pages" height="420">
+<!-- /made:front -->
+
+## In its bucket
+
+<!-- made:bucket -->
+<img src="docs/bucket.png" alt="The whole bucket: STREAMDECK in the XTM" width="100%">
+<!-- /made:bucket -->
+
+## Its board
+
+<!-- made:board -->
+Hold the model number M5203 for 0.6 s: the board opens.
+
+<img src="docs/pcb.png" alt="The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT" width="100%">
+<!-- /made:board -->
+
+## How to use
+
+<!-- made:use -->
+Open the XTM at [#streamdeck](https://xtm.wbsps.ca/#streamdeck). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
+
+**M5203 Stream Deck Keys**
+
+1. PUSH a key to work its control.
+2. WATCH it light green while that is on.
+3. TURN KNOB 1 to set its value.
+4. WATCH the screen above it. The value follows.
+
+**M5203 Stream Deck Pages**
+
+1. TURN the wheel to pick a page.
+2. PUSH EDIT.
+3. PICK a key on the page.
+4. PICK what it drives in the list.
+5. PUSH EDIT again to finish.
+6. PUSH the PUSH TO STREAM DECK key.
+7. WATCH the DEVICE lamp turn green.
+<!-- /made:use -->
 
 ## Controls
 
@@ -28,7 +79,50 @@ The first pages are INTERCOM (the stations' MIC and TALKBACK, OP / PROD TALK, SL
 talkback level on the knobs), CONSOLE (faders ON / SOLO / M1 / M2, headphones; the fader levels on the knobs) and a
 blank page.
 
+## Ins and outs
+
+<!-- made:io -->
+In: data only, no audio; out: data only, no audio.
+
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `streamdeck/page` is `GetStreamdeckPage` and `SetStreamdeckPage`.
+<!-- /made:io -->
+
 ## API
+
+<!-- made:api -->
+The Tap answers on `http://localhost:8467`. The answers below are from a Tap with no settings, cut where "…" stands. Send a body with `curl -s localhost:8467/<route> -d '<body>'`.
+
+**`GET /api/streamdeck`**
+
+```json
+{
+  "page": 0,
+  "pages": [{ "name": "INTERCOM", "keys": ["… 36 items"], "knobs": ["… 6 items"] }, "… 2 more"],
+  "device": { "found": false, "pushed": false, "kind": "", "serial": "", "error": "" },
+  "cols": 9,
+  "rows": 4,
+  "knobs": 6,
+  "rev": 0,
+  "device_driver": true
+}
+```
+
+**`POST /api/streamdeck`**. The answer is the new state, as `GET` gives it.
+
+```jsonc
+{"page":0}
+```
+
+**`GET /api/streamdeck/values`**
+
+```json
+{
+  "page": 0,
+  "keys": [{ "value": true, "lit": true }, "… 35 more"],
+  "knobs": [{ "value": 0 }, "… 5 more"]
+}
+```
+<!-- /made:api -->
 
 ```
 GET  /api/streamdeck          {page, pages: [{name, keys: [36 × key|null], knobs: [6 × knob|null]}], device, cols, rows, knobs, rev, device_driver}
@@ -42,6 +136,123 @@ POST /api/streamdeck          {"pages": [...]} | {"page": 2} | {"press": {"key":
   `libudev-dev`, and the Tap needs a udev rule for vendor `0fd9` to open the device.
 - The keys show the XTM's 5 × 7 dot matrix. The strip shows the name and value of each knob. A swipe on the strip
   changes the page.
+
+## Parameters
+
+<!-- made:params -->
+| Path | Label | Kind | Range | Unit | Step |  |
+|---|---|---|---|---|---|---|
+| `streamdeck/page` | STREAM DECK · PAGE | number | 0 … 63 | – | 1 | get, set |
+
+All of them, with their values now: `GET /api/params`.
+<!-- /made:params -->
+
+## Hooks and handles
+
+<!-- made:hooks -->
+### DSP and engine
+
+Crate [`wbs-streamdeck`](https://github.com/WardBeckSystems/Stream-Deck.WBSps.ca/tree/main/rust/src)
+
+| Public item | What it does |
+|---|---|
+| `fn glyph(c: char) -> [u8; 7]` (`font`) | Gives the glyph of `c`: seven rows of five dots (bit 4 = the left dot). |
+| `fn lines(text: &str, cols: usize) -> Vec<String>` (`font`) | Breaks words into lines of max. `cols` characters. |
+| `fn draw(text: &str, x: i32, y: i32, dot: i32, mut px: impl FnMut(i32, i32))` (`font`) | Draws each lit dot of `text` at (x, y), with a dot pitch of `dot` pixels. |
+| `fn default_pages() -> Vec<Value>` | Gives the default pages: INTERCOM, CONSOLE, and a blank page to fill. |
+| `fn plug()` | Plugs STREAM DECK into the host, declares its parameter and reads the saved pages. |
+| `fn start()` | Reads the saved pages into the state. |
+| `const COLS: usize = 9` | The columns of keys on the Stream Deck + XL. |
+| `const ROWS: usize = 4` | The rows of keys on the Stream Deck + XL. |
+| `const KEYS: usize = COLS * ROWS` | The keys on a page (36). |
+| `const KNOBS: usize = 6` | The knobs on a page. |
+| `const MAX_PAGES: usize = 64` | The maximum number of pages kept. |
+| `fn page_now() -> Value` | Gives the page shown with the values of its keys and knobs. |
+| `fn status() -> Value` | GET /api/streamdeck: the pages, the page shown, the device and the shape of the deck. |
+| `fn values() -> Value` | GET /api/streamdeck/values: the values that the face polls (a small reply: only the page shown). |
+| `fn press(i: usize, down: bool) -> Result<(), String>` | A key pressed (down) or released: the bound control does its action. |
+| `fn turn(i: usize, by: f64, push: bool) -> Result<(), String>` | A knob turned by `by` detents (its step × scale each), or pushed (back to its home). |
+| `fn go(page: i64)` | Shows page `page` (it wraps round at each end). |
+| `fn post(d: &Map<String, Value>) -> Result<Value, String>` | Applies one POST /api/streamdeck. |
+
+### Face
+
+| Export | File | What it is |
+|---|---|---|
+| `const COLS` | [web/deck.ts](web/deck.ts) | The deck's shape: 9 × 4 keys, 6 knobs. |
+| `const fresh` | [web/deck.ts](web/deck.ts) | Makes the state without a Tap: one blank page. |
+| `const deck` | [web/deck.ts](web/deck.ts) | The one deck state. |
+| `class StreamDeckView` | [web/index.ts](web/index.ts) | The STREAM DECK bucket's view: it draws PAGES and the five deck modules and handles the clicks, the wheel and the knobs. |
+
+`data-*` handles (the code looks for them): `data-cols`, `data-moved`, `data-sd`, `data-sd-key`, `data-sd-knob`, `data-sd-page`, `data-sd-screen`.
+
+`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-card`, `data-rack-units`, `data-title`, `data-v`.
+<!-- /made:hooks -->
+
+## Build with it
+
+<!-- made:build -->
+The crate `wbs-streamdeck` is a member of the workspace of the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap), where this repo is `modules/Stream-Deck.WBSps.ca`. It builds there, not alone. Another crate of the workspace uses it with:
+
+```toml
+[dependencies]
+wbs-streamdeck = { path = "../../Stream-Deck.WBSps.ca/rust" }
+```
+
+The example [rust/examples/use_it.rs](rust/examples/use_it.rs):
+
+```rust
+//! Uses the pages without a Tap and without a device: shows a page, and reads what each key is bound to.
+//! Run it with `cargo run -p wbs-streamdeck --example use_it`.
+
+use wbs_streamdeck::{go, status, KEYS};
+
+fn main() {
+    go(1); // The second page: CONSOLE.
+    let deck = status();
+    let page = &deck["pages"][1];
+    assert_eq!((deck["page"].as_u64(), page["name"].as_str()), (Some(1), Some("CONSOLE")));
+    for i in 0..KEYS {
+        let key = &page["keys"][i];
+        println!("key {i}: {} drives {} ({})", key["label"], key["path"], key["mode"]);
+    }
+}
+```
+
+Build and test:
+
+```sh
+git clone --recurse-submodules https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap && cd Ward-Beck-Audio-Tap
+cargo test -p wbs-streamdeck
+cargo run -p wbs-streamdeck --example use_it
+
+# the face, in the XTM
+git clone --recurse-submodules https://github.com/WardBeckSystems/XTM.WBSps.ca && cd XTM.WBSps.ca
+npm install && npx vite
+```
+<!-- /made:build -->
+
+## Reuse it
+
+<!-- made:reuse -->
+- **As a Tap plugin**: `wbs-streamdeck` plugs into the Audio Tap. Put it in the dependencies of `host/`; the host finds its `plug()`. Leave it out, and the Tap runs without it.
+- **As a face**: the XTM mounts this repo as `Stream-Deck.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/app.ts`):
+
+  ```ts
+  mountLazy(streamdeckStageEl, () => import('../Stream-Deck.WBSps.ca/web'), (m, el) => new m.StreamDeckView(el).build());
+  ```
+- **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
+<!-- /made:reuse -->
+
+## Test
+
+<!-- made:test -->
+The tests and the procedure by hand: [TEST.md](TEST.md). From the XTM's folder:
+
+```sh
+node tools/module-test.mjs Stream-Deck.WBSps.ca
+```
+<!-- /made:test -->
 
 ## Files
 
