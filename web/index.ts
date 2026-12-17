@@ -112,7 +112,7 @@ export class StreamDeckView {
     const dev = deck.d.device;
     const pushLamp = dev.found && dev.pushed ? ' lit' : dev.error ? ' bad' : '';
     const pushTitle = dev.found && dev.pushed ? `driving the ${dev.kind} ${dev.serial}` : dev.error || 'Push the pages onto the Stream Deck plugged into this computer';
-    const pages = `<section class="wbs-mod ir-mod sd-mod sd-pages" aria-label="STREAM DECK pages">
+    const pages = `<section class="wbs-mod ir-mod sd-mod sd-pages" data-card="Stream Deck Pages" aria-label="STREAM DECK pages">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${MODEL}</span></div>
       <div class="wbs-mod-grp${idle}" data-title="PAGES"><div class="sd-list">${rows}</div></div>
       <div class="sd-wheel lg-wheel" role="slider" tabindex="0" aria-label="Pages: a page a detent" aria-valuemin="1" aria-valuemax="${deck.d.pages.length}" aria-valuenow="${deck.d.page + 1}">${wheelArt('sdWheel')}</div>
@@ -130,7 +130,7 @@ export class StreamDeckView {
       const keys: string[] = [];
       for (let r = 0; r < ROWS; r++) for (let c = m.c; c < m.c + m.w; c++) keys.push(this.keyHtml(at(c, r), p.keys[at(c, r)] ?? null));
       const knobs = m.knobs.map((i) => this.knobHtml(i, p.knobs[i] ?? null, m.w)).join('');
-      return `<section class="wbs-mod ir-mod sd-mod sd-deck${this.edit ? ' sd-editing' : ''}" data-rack-units="${m.w}" style="--rack-units:${m.w}" aria-label="STREAM DECK columns ${m.c + 1}${m.w > 1 ? `-${m.c + m.w}` : ''}">
+      return `<section class="wbs-mod ir-mod sd-mod sd-deck${this.edit ? ' sd-editing' : ''}" data-card="Stream Deck Keys" data-rack-units="${m.w}" style="--rack-units:${m.w}" aria-label="STREAM DECK columns ${m.c + 1}${m.w > 1 ? `-${m.c + m.w}` : ''}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${MODEL}</span></div>
         <div class="wbs-mod-grp${idle}"><div class="sd-keys" style="--sd-cols:${m.w}">${keys.join('')}</div></div>
         ${knobs}
