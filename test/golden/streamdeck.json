@@ -2,7 +2,7 @@
   "view": "streamdeck",
   "modules": [
     {
-      "model": "",
+      "model": "M5203",
       "keys": 5,
       "lit": [],
       "dm": [
@@ -19,7 +19,7 @@
       ]
     },
     {
-      "model": "",
+      "model": "M5203",
       "keys": 8,
       "lit": [],
       "dm": [
@@ -94,7 +94,7 @@
       ]
     },
     {
-      "model": "",
+      "model": "M5203",
       "keys": 8,
       "lit": [],
       "dm": [
@@ -169,7 +169,7 @@
       ]
     },
     {
-      "model": "",
+      "model": "M5203",
       "keys": 8,
       "lit": [],
       "dm": [
@@ -244,7 +244,7 @@
       ]
     },
     {
-      "model": "",
+      "model": "M5203",
       "keys": 8,
       "lit": [],
       "dm": [
@@ -319,7 +319,7 @@
       ]
     },
     {
-      "model": "",
+      "model": "M5203",
       "keys": 4,
       "lit": [],
       "dm": [

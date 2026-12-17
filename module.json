@@ -1,0 +1,42 @@
+{
+  "modules": [
+    {
+      "model": "M5203",
+      "name": "Stream Deck Keys",
+      "does": "KEYS AND KNOBS FOR ANY CONTROL",
+      "view": "streamdeck",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Stream-Deck.WBSps.ca", "path": "rust/src", "crate": "wbs-streamdeck" },
+      "engine": { "plugin": "streamdeck", "device": "streamdeck" },
+      "io": { "in": "data", "out": "data" },
+      "guide": [
+        "PUSH a key to work its control.",
+        "WATCH it light green while that is on.",
+        "TURN KNOB 1 to set its value.",
+        "WATCH the screen above it. The value follows."
+      ]
+    },
+    {
+      "model": "M5203",
+      "name": "Stream Deck Pages",
+      "foot": "PAGES",
+      "does": "THE PAGES OF THE STREAM DECK",
+      "view": "streamdeck",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Stream-Deck.WBSps.ca", "path": "rust/src", "crate": "wbs-streamdeck" },
+      "engine": { "plugin": "streamdeck", "device": "streamdeck" },
+      "io": { "in": "data", "out": "data" },
+      "guide": [
+        "TURN the wheel to pick a page.",
+        "PUSH EDIT.",
+        "PICK a key on the page.",
+        "PICK what it drives in the list.",
+        "PUSH EDIT again to finish.",
+        "PUSH the PUSH TO STREAM DECK key.",
+        "WATCH the DEVICE lamp turn green."
+      ]
+    }
+  ]
+}

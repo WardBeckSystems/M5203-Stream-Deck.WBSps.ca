@@ -40,6 +40,8 @@ const esc = (v: unknown): string =>
 const MODS: { c: number; w: number; knobs: number[] }[] = [
   { c: 0, w: 2, knobs: [0] }, { c: 2, w: 2, knobs: [1] }, { c: 4, w: 2, knobs: [2] }, { c: 6, w: 2, knobs: [3] }, { c: 8, w: 1, knobs: [4, 5] },
 ];
+/** The model number on each face (the words at the foot tell them apart). Why: hold it for the module's board. */
+const MODEL = 'M5203';
 /** The pages on each screen of the list. Why: the list's height. */
 const LIST = 5;
 /** The characters on each line of a key. Why: the key's width. */
@@ -111,7 +113,7 @@ export class StreamDeckView {
     const pushLamp = dev.found && dev.pushed ? ' lit' : dev.error ? ' bad' : '';
     const pushTitle = dev.found && dev.pushed ? `driving the ${dev.kind} ${dev.serial}` : dev.error || 'Push the pages onto the Stream Deck plugged into this computer';
     const pages = `<section class="wbs-mod ir-mod sd-mod sd-pages" aria-label="STREAM DECK pages">
-      <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div>
+      <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${MODEL}</span></div>
       <div class="wbs-mod-grp${idle}" data-title="PAGES"><div class="sd-list">${rows}</div></div>
       <div class="sd-wheel lg-wheel" role="slider" tabindex="0" aria-label="Pages: a page a detent" aria-valuemin="1" aria-valuemax="${deck.d.pages.length}" aria-valuenow="${deck.d.page + 1}">${wheelArt('sdWheel')}</div>
       <div class="wbs-mod-grp${idle}"><div class="wbs-keys" style="--wbs-keys:1">
@@ -129,7 +131,7 @@ export class StreamDeckView {
       for (let r = 0; r < ROWS; r++) for (let c = m.c; c < m.c + m.w; c++) keys.push(this.keyHtml(at(c, r), p.keys[at(c, r)] ?? null));
       const knobs = m.knobs.map((i) => this.knobHtml(i, p.knobs[i] ?? null, m.w)).join('');
       return `<section class="wbs-mod ir-mod sd-mod sd-deck${this.edit ? ' sd-editing' : ''}" data-rack-units="${m.w}" style="--rack-units:${m.w}" aria-label="STREAM DECK columns ${m.c + 1}${m.w > 1 ? `-${m.c + m.w}` : ''}">
-        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div>
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${MODEL}</span></div>
         <div class="wbs-mod-grp${idle}"><div class="sd-keys" style="--sd-cols:${m.w}">${keys.join('')}</div></div>
         ${knobs}
         <div class="wbs-mod-does">${esc(k === 0 ? p.name : `${m.c + 1}${m.w > 1 ? `·${m.c + m.w}` : ''}`)}</div>

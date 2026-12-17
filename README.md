@@ -1,6 +1,6 @@
 # STREAM DECK
 
-STREAM DECK holds pages of keys and knobs. Each key and knob is bound to a control of the Ward-Beck Audio Tap.
+STREAM DECK (model number **M5203**, on each of its faces) holds pages of keys and knobs. Each key and knob is bound to a control of the Ward-Beck Audio Tap.
 
 - The XTM shows the pages under **CONTROL → STREAM DECK**.
 - An Elgato Stream Deck + XL (9 × 4 keys, 6 knobs, a screen strip) on the Tap's computer shows the same pages.
@@ -53,6 +53,7 @@ POST /api/streamdeck          {"pages": [...]} | {"page": 2} | {"press": {"key":
 | `rust/src/deck.rs` | The USB device: input, keys and strip (feature `device`) |
 | `rust/src/font.rs` | The 5 × 7 dot-matrix font for the device |
 | `rust/src/plugin.rs` | The plugin for the Tap host: the routes, the device and the parameter |
+| `rust/examples/use_it.rs` | The pages read in a program of its own, with no Tap and no device |
 | `rust/build.rs` | Writes the plugin's endpoint catalogue |
 | `web/index.ts` | The face: PAGES, the deck modules, the editor and the clicks |
 | `web/deck.ts` | The face's state: the poll of `/api/streamdeck` and the `POST`s |
