@@ -17,18 +17,19 @@ impl Plugin for StreamDeckPlugin {
     fn name(&self) -> &'static str {
         "streamdeck"
     }
-    /// One device: the control surface, on while a Stream Deck is found. Why: the devices list (Discovery, NMOS) shows it.
+    /// One device: the control surface, on while a Stream Deck is found. Why: the devices list (Discovery, NMOS (Networked
+    /// Media Open Specifications)) shows it.
     fn devices(&self) -> Vec<wbs_plugin::Device> {
-        let s = crate::status();
+        let status = crate::status();
         vec![wbs_plugin::Device {
             id: "streamdeck".into(),
             label: "STREAM DECK".into(),
             kind: "control-surface".into(),
-            on: s["device"]["found"].as_bool().unwrap_or(false),
+            on: status["device"]["found"].as_bool().unwrap_or(false),
             writes: vec![],
             reads: vec![],
             endpoints: vec!["/api/streamdeck".into()],
-            extra: serde_json::json!({"page": s["page"], "pages": s["pages"].as_array().map_or(0, Vec::len), "device": s["device"]}),
+            extra: serde_json::json!({"page": status["page"], "pages": status["pages"].as_array().map_or(0, Vec::len), "device": status["device"]}),
         }]
     }
     /// Answers GET /api/streamdeck and GET /api/streamdeck/values. Why: the face's polls.
@@ -39,9 +40,9 @@ impl Plugin for StreamDeckPlugin {
             _ => None,
         }
     }
-    /// Answers POST /api/streamdeck. Why: the face, the editor and the API card change the rack here.
+    /// Answers POST /api/streamdeck. Why: the face, the editor and the API (Application Programming Interface) card change the rack here.
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
-        (path == "/api/streamdeck").then(|| loads_obj(body).and_then(|d| crate::post(&d)).map(|v| json_reply(&v)))
+        (path == "/api/streamdeck").then(|| loads_obj(body).and_then(|posted| crate::post(&posted)).map(|reply| json_reply(&reply)))
     }
 }
 
@@ -59,7 +60,7 @@ pub fn plug() {
 /// Why: IS-07, IS-12, the API card and LOGIC can then change the page.
 pub fn params() -> Vec<wbs_plugin::params::Param> {
     use wbs_plugin::params::Param;
-    vec![Param::number("streamdeck", "streamdeck/page", "STREAM DECK · PAGE", 0.0, (crate::MAX_PAGES - 1) as f64, "", 1.0)
+    vec![Param::number("streamdeck", "streamdeck/page", "STREAM DECK · PAGE", 0.0, (crate::MOST_PAGES - 1) as f64, "", 1.0)
         .read("/api/streamdeck", "/page")
         .write("/api/streamdeck", r#"{"page": $v}"#)]
 }

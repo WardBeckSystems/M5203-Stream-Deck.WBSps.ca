@@ -9,8 +9,8 @@ fn main() {
     let deck = status();
     let page = &deck["pages"][1];
     assert_eq!((deck["page"].as_u64(), page["name"].as_str()), (Some(1), Some("CONSOLE")));
-    for i in 0..KEYS {
-        let key = &page["keys"][i];
-        println!("key {i}: {} drives {} ({})", key["label"], key["path"], key["mode"]);
+    for key_index in 0..KEYS {
+        let key = &page["keys"][key_index];
+        println!("key {key_index}: {} drives {} ({})", key["label"], key["path"], key["mode"]);
     }
 }

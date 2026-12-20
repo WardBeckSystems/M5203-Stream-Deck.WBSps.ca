@@ -1,15 +1,15 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! A 5 × 7 dot-matrix font: the device shows the key labels in the lettering of the XTM's red, green and yellow screens.
+//! A 5 × 7 dot-matrix font: the device shows the key labels in the lettering of the XTM's (Ward-Beck XTM console) red, green and yellow screens.
 //! It has upper case, digits and the marks that a label needs. Other characters are a blank cell.
 //!
-//! Why a separate file: the font is data and has no USB code, so that it builds and has tests without the feature
+//! Why a separate file: the font is data and has no USB (Universal Serial Bus) code, so that it builds and has tests without the feature
 //! `device`. Used by: deck.rs (the keys and the strip).
 
-/// Gives the glyph of `c`: seven rows of five dots (bit 4 = the left dot).
+/// Gives the glyph of `character`: seven rows of five dots (bit 4 = the left dot).
 ///
 /// Why: `draw` makes the dots of each character from it.
-pub fn glyph(c: char) -> [u8; 7] {
-    match c.to_ascii_uppercase() {
+pub fn glyph(character: char) -> [u8; 7] {
+    match character.to_ascii_uppercase() {
         'A' => [0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11],
         'B' => [0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E],
         'C' => [0x0E, 0x11, 0x10, 0x10, 0x10, 0x11, 0x0E],
@@ -68,38 +68,38 @@ pub fn glyph(c: char) -> [u8; 7] {
     }
 }
 
-/// Breaks words into lines of max. `cols` characters. A word longer than a line is cut.
+/// Breaks words into lines of at most `columns` characters. A word longer than a line is cut.
 ///
 /// Why: a key shows its label on two lines of five characters.
-pub fn lines(text: &str, cols: usize) -> Vec<String> {
+pub fn lines(text: &str, columns: usize) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for w in text.split_whitespace() {
-        let w: String = w.chars().take(cols).collect();
+    for word in text.split_whitespace() {
+        let word: String = word.chars().take(columns).collect();
         match out.last_mut() {
-            Some(l) if l.chars().count() + 1 + w.chars().count() <= cols => {
-                l.push(' ');
-                l.push_str(&w);
+            Some(line) if line.chars().count() + 1 + word.chars().count() <= columns => {
+                line.push(' ');
+                line.push_str(&word);
             }
-            _ => out.push(w),
+            _ => out.push(word),
         }
     }
     out
 }
 
-/// Draws each lit dot of `text` at (x, y), with a dot pitch of `dot` pixels. It calls `px(x, y)` for each pixel of
-/// each lit dot (a dot is `dot - 1` pixels square, with a gap of one pixel).
+/// Draws each lit dot of `text` at (`left`, `top`), with a dot pitch of `dot` pixels. It calls
+/// `pixel(horizontal, vertical)` for each pixel of each lit dot (a dot is `dot - 1` pixels square, with a gap of one pixel).
 ///
 /// Why: the keys and the strip draw text into images of different sizes.
-pub fn draw(text: &str, x: i32, y: i32, dot: i32, mut px: impl FnMut(i32, i32)) {
-    for (i, c) in text.chars().enumerate() {
-        let g = glyph(c);
-        let ox = x + i as i32 * 6 * dot;
-        for (r, row) in g.iter().enumerate() {
-            for b in 0..5 {
-                if row & (0x10 >> b) != 0 {
-                    for dy in 0..(dot - 1).max(1) {
-                        for dx in 0..(dot - 1).max(1) {
-                            px(ox + b * dot + dx, y + r as i32 * dot + dy);
+pub fn draw(text: &str, left: i32, top: i32, dot: i32, mut pixel: impl FnMut(i32, i32)) {
+    for (character_index, character) in text.chars().enumerate() {
+        let character_glyph = glyph(character);
+        let character_left = left + character_index as i32 * 6 * dot;
+        for (row_index, row) in character_glyph.iter().enumerate() {
+            for bit in 0..5 {
+                if row & (0x10 >> bit) != 0 {
+                    for down in 0..(dot - 1).max(1) {
+                        for across in 0..(dot - 1).max(1) {
+                            pixel(character_left + bit * dot + across, top + row_index as i32 * dot + down);
                         }
                     }
                 }
@@ -121,8 +121,8 @@ mod tests {
 
     #[test]
     fn a_dot_is_drawn() {
-        let mut n = 0;
-        draw("I", 0, 0, 1, |_, _| n += 1);
-        assert_eq!(n, 11); // the I: 3 + 1 × 5 + 3
+        let mut pixel_count = 0;
+        draw("I", 0, 0, 1, |_, _| pixel_count += 1);
+        assert_eq!(pixel_count, 11); // the I: 3 + 1 × 5 + 3
     }
 }
