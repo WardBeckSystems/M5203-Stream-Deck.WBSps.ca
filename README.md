@@ -130,6 +130,19 @@ GET  /api/streamdeck/values   {page, keys: [{value, lit}], knobs: [{value}]}
 POST /api/streamdeck          {"pages": [...]} | {"page": 2} | {"press": {"key": 0, "down": true}} | {"turn": {"knob": 0, "by": 1}} | {"turn": {"knob": 0, "push": true}} | {"reset": true} | {"push": true}
 ```
 
+| Field | Limits |
+|---|---|
+| `pages` | 1 … 64 pages. A page name has max. 16 characters. A key or knob label has max. 12 characters. |
+| `pages[].keys[]` | `{label, path, mode, value?}`. `mode` is `latch`, `momentary`, `action` or `set`. |
+| `pages[].knobs[]` | `{label, path, scale?, home?}` |
+| `press` | `key` 0 … 35. `down` is true when you do not give it. |
+| `turn` | `knob` 0 … 5. `by` is the number of detents. `push: true` sets the home value. |
+| `page` | A number. It wraps round at each end. |
+| `reset` | `true` puts back the default pages. |
+| `push` | `true` finds the device and drives it. |
+
+Each `POST` gives the state, as `GET` does. A wrong key number, knob number or parameter path gives an error text.
+
 - The Tap keeps the pages in `streamdeck.json` beside its log.
 - The parameter `streamdeck/page` gives the page shown to IS-07, IS-12, the API card and LOGIC.
 - PUSH TO STREAM DECK drives the device (feature `device`: elgato-streamdeck, MPL-2.0). On Linux, the build needs
@@ -156,30 +169,30 @@ Crate [`wbs-streamdeck`](https://github.com/WardBeckSystems/M5203-Stream-Deck.WB
 
 | Public item | What it does |
 |---|---|
-| `fn glyph(c: char) -> [u8; 7]` (`font`) | Gives the glyph of `c`: seven rows of five dots (bit 4 = the left dot). |
-| `fn lines(text: &str, cols: usize) -> Vec<String>` (`font`) | Breaks words into lines of max. `cols` characters. |
-| `fn draw(text: &str, x: i32, y: i32, dot: i32, mut px: impl FnMut(i32, i32))` (`font`) | Draws each lit dot of `text` at (x, y), with a dot pitch of `dot` pixels. |
+| `fn glyph(character: char) -> [u8; 7]` (`font`) | Gives the glyph of `character`: seven rows of five dots (bit 4 = the left dot). |
+| `fn lines(text: &str, columns: usize) -> Vec<String>` (`font`) | Breaks words into lines of at most `columns` characters. |
+| `fn draw(text: &str, left: i32, top: i32, dot: i32, mut pixel: impl FnMut(i32, i32))` (`font`) | Draws each lit dot of `text` at (`left`, `top`), with a dot pitch of `dot` pixels. |
 | `fn default_pages() -> Vec<Value>` | Gives the default pages: INTERCOM, CONSOLE, and a blank page to fill. |
 | `fn plug()` | Plugs STREAM DECK into the host, declares its parameter and reads the saved pages. |
 | `fn start()` | Reads the saved pages into the state. |
-| `const COLS: usize = 9` | The columns of keys on the Stream Deck + XL. |
+| `const COLUMNS: usize = 9` | The columns of keys on the Stream Deck + XL. |
 | `const ROWS: usize = 4` | The rows of keys on the Stream Deck + XL. |
-| `const KEYS: usize = COLS * ROWS` | The keys on a page (36). |
+| `const KEYS: usize = COLUMNS * ROWS` | The keys on a page (36). |
 | `const KNOBS: usize = 6` | The knobs on a page. |
-| `const MAX_PAGES: usize = 64` | The maximum number of pages kept. |
+| `const MOST_PAGES: usize = 64` | The maximum number of pages kept. |
 | `fn page_now() -> Value` | Gives the page shown with the values of its keys and knobs. |
 | `fn status() -> Value` | GET /api/streamdeck: the pages, the page shown, the device and the shape of the deck. |
 | `fn values() -> Value` | GET /api/streamdeck/values: the values that the face polls (a small reply: only the page shown). |
-| `fn press(i: usize, down: bool) -> Result<(), String>` | A key pressed (down) or released: the bound control does its action. |
-| `fn turn(i: usize, by: f64, push: bool) -> Result<(), String>` | A knob turned by `by` detents (its step × scale each), or pushed (back to its home). |
+| `fn press(key_index: usize, down: bool) -> Result<(), String>` | A key pressed (down) or released: the bound control does its action. |
+| `fn turn(knob_index: usize, by: f64, push: bool) -> Result<(), String>` | A knob turned by `by` detents (its step × scale each), or pushed (back to its home). |
 | `fn go(page: i64)` | Shows page `page` (it wraps round at each end). |
-| `fn post(d: &Map<String, Value>) -> Result<Value, String>` | Applies one POST /api/streamdeck. |
+| `fn post(body: &Map<String, Value>) -> Result<Value, String>` | Applies one POST /api/streamdeck. |
 
 ### Face
 
 | Export | File | What it is |
 |---|---|---|
-| `const COLS` | [web/deck.ts](web/deck.ts) | The deck's shape: 9 × 4 keys, 6 knobs. |
+| `const COLUMNS` | [web/deck.ts](web/deck.ts) | The deck's shape: 9 × 4 keys, 6 knobs. |
 | `const fresh` | [web/deck.ts](web/deck.ts) | Makes the state without a Tap: one blank page. |
 | `const deck` | [web/deck.ts](web/deck.ts) | The one deck state. |
 | `class StreamDeckView` | [web/index.ts](web/index.ts) | The STREAM DECK bucket's view: it draws PAGES and the five deck modules and handles the clicks, the wheel and the knobs. |
@@ -212,9 +225,9 @@ fn main() {
     let deck = status();
     let page = &deck["pages"][1];
     assert_eq!((deck["page"].as_u64(), page["name"].as_str()), (Some(1), Some("CONSOLE")));
-    for i in 0..KEYS {
-        let key = &page["keys"][i];
-        println!("key {i}: {} drives {} ({})", key["label"], key["path"], key["mode"]);
+    for key_index in 0..KEYS {
+        let key = &page["keys"][key_index];
+        println!("key {key_index}: {} drives {} ({})", key["label"], key["path"], key["mode"]);
     }
 }
 ```
@@ -239,7 +252,7 @@ npm install && npx vite
 - **As a face**: the XTM mounts this repo as `Stream-Deck.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/app.ts`):
 
   ```ts
-  mountLazy(streamdeckStageEl, () => import('../Stream-Deck.WBSps.ca/web'), (m, el) => new m.StreamDeckView(el).build());
+  mountLazy(streamdeckStageElement, () => import('../Stream-Deck.WBSps.ca/web'), (loaded, element) => new loaded.StreamDeckView(element).build());
   ```
 - **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
 <!-- /made:reuse -->
@@ -273,6 +286,36 @@ node tools/module-test.mjs Stream-Deck.WBSps.ca
 
 The face imports the M475A wheel drawing through the XTM shell (`src/modules/wheel-art.ts`), not from
 Monitor.WBSps.ca.
+
+## MIDI 2.0
+
+The MIDI (Musical Instrument Digital Interface) 2.0 profile is a draft. It is not registered with the MIDI Association.
+Read [midi/README.md](midi/README.md) and [midi/profile.json](midi/profile.json). The tool `tools/midi2_profiles.py`
+(WBSps.ca) writes them. Do not edit them by hand.
+
+Device `streamdeck`: bucket CONTROL (19), profile `7D 00 00 13 01`, parameter `streamdeck/page` (0 … 63).
+
+## Install and deploy
+
+1. Install the Ward-Beck Audio Tap on your computer. On Linux, get the download from the
+   [Tap README](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap#-quick-start) and run `bash install.sh`.
+2. Open the XTM (Ward-Beck XTM console) at https://xtm.wbsps.ca.
+3. Open **CONTROL → STREAM DECK**.
+4. To use a device, connect it by USB (Universal Serial Bus) and push **PUSH TO STREAM DECK**.
+
+To install the Tap from source on Linux, do these steps. The default build of the Tap includes this plugin.
+
+```sh
+git clone --recursive https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap && cd Ward-Beck-Audio-Tap
+linux/install.sh
+```
+
+`linux/install.sh` installs the build package `libudev-dev` when it is missing. It also offers the udev rule
+`/etc/udev/rules.d/70-ward-beck-streamdeck.rules`, so that the Tap can open the device.
+
+For a developer: the XTM builds the face. In the XTM folder, run `npm install`, then `npm run dev` for a local page or
+`npm run build` to write `dist/`. The maintainer deploys the site with `python3 deploy.py` from the XTM folder. This
+repo has no deploy step of its own.
 
 ## Licence
 

@@ -42,7 +42,7 @@ The code for each check is in `rust/src/deck.rs`.
 | Knob direction and step | Turn a knob clockwise one detent. The on-screen knob turns clockwise by the same step. | The sign or scale of `by` at `EncoderTwist` |
 | Strip | The six value screens are above their six knobs and upright. The + XL turns its strip image (`rotate270`). | `rotate90` in place of `rotate270` |
 | Swipe | Swipe the strip right to left. The next page shows. | Swap the test `to.0 < from.0` at `TouchScreenSwipe` |
-| Unplug and replug | Unplug: the lamp goes red. Replug and push PUSH: the lamp goes green and the page shows. | A read error or a failed write (`d.flush()`) ends the loop. When neither comes, add a `list_devices` check each 2 s in the loop |
-| Smaller decks (5×3, 8×4) | The deck shows the top-left keys of the page. This is the wanted result. | `c < COLS && r < ROWS` in the key loop |
+| Unplug and replug | Unplug: the lamp goes red. Replug and push PUSH: the lamp goes green and the page shows. | A read error or a failed write (`device.flush()`) ends the loop. When neither comes, add a `list_devices` check each 2 s in the loop |
+| Smaller decks (5×3, 8×4) | The deck shows the top-left keys of the page. This is the wanted result. | `column < crate::COLUMNS && row < crate::ROWS` in the key loop |
 
 Last test by hand: no record. Last test on the device: no record (no device was available on 2026-12-12).
