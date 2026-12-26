@@ -32,10 +32,8 @@ import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 import { wheelArt } from '../../src/modules/wheel-art';
 import { knobDrag, wheelNotches } from '../../src/modules/knob-drag';
 import { deck, blank, COLUMNS, ROWS, type DeckKey, type DeckKnob, type DeckPage, type ParameterInformation } from './deck';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). Why: labels and paths go into innerHTML. */
-const escapeHtml = (text: unknown): string =>
-  String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** The page's modules: the first column, the width (4 × 2 + 1 = the device's 9 columns) and the knobs. Why: the layout of the device. */
 const MODULES: { column: number; width: number; knobs: number[] }[] = [
   { column: 0, width: 2, knobs: [0] }, { column: 2, width: 2, knobs: [1] }, { column: 4, width: 2, knobs: [2] }, { column: 6, width: 2, knobs: [3] }, { column: 8, width: 1, knobs: [4, 5] },
@@ -107,7 +105,7 @@ export class StreamDeckView {
       const pageIndex = this.listTop + rowIndex, listedPage = deck.reply.pages[pageIndex];
       if (!listedPage) return `<div class="sd-pg sd-pg-empty">${dotName(' ', 8, '', 'red')}</div>`;
       const isCurrent = pageIndex === deck.reply.page;
-      return `<div class="sd-pg${isCurrent ? ' on' : ''}" data-sd-page="${pageIndex}" role="button" tabindex="0" title="${escapeHtml(`${pageIndex + 1}: ${listedPage.name}${this.edit ? ' (click to rename)' : ''}`)}">${dotName(listedPage.name, 8, '', isCurrent ? 'green' : 'red')}</div>`;
+      return `<div class="sd-pg${isCurrent ? ' on' : ''}" data-sd-page="${pageIndex}" role="button" tabindex="0" title="${escapeMarkup(`${pageIndex + 1}: ${listedPage.name}${this.edit ? ' (click to rename)' : ''}`)}">${dotName(listedPage.name, 8, '', isCurrent ? 'green' : 'red')}</div>`;
     }).join('');
     const device = deck.reply.device;
     const pushLamp = device.found && device.pushed ? ' lit' : device.error ? ' bad' : '';
@@ -122,8 +120,8 @@ export class StreamDeckView {
         <button type="button" class="wbs-key" data-sd="new" title="A blank page after this one">NEW</button>
         <button type="button" class="wbs-key" data-sd="del" title="Delete this page (asks first)"${deck.reply.pages.length < 2 ? ' disabled' : ''}>DEL</button>
       </div></div>
-      <div class="wbs-mod-grp${idle}" data-title="DEVICE"><div class="sd-push-row"><i class="sd-lamp${pushLamp}" title="${escapeHtml(pushTitle)}"></i>
-        <button type="button" class="wbs-key sd-push${device.pushed ? ' active' : ''}" data-sd="push" title="${escapeHtml(pushTitle)}">PUSH TO STREAM DECK</button></div></div>
+      <div class="wbs-mod-grp${idle}" data-title="DEVICE"><div class="sd-push-row"><i class="sd-lamp${pushLamp}" title="${escapeMarkup(pushTitle)}"></i>
+        <button type="button" class="wbs-key sd-push${device.pushed ? ' active' : ''}" data-sd="push" title="${escapeMarkup(pushTitle)}">PUSH TO STREAM DECK</button></div></div>
       <div class="wbs-mod-does">PAGES</div>
     </section>`;
     const mods = MODULES.map((deckModule, moduleIndex) => {
@@ -134,7 +132,7 @@ export class StreamDeckView {
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${MODEL}</span></div>
         <div class="wbs-mod-grp${idle}"><div class="sd-keys" style="--sd-cols:${deckModule.width}">${keys.join('')}</div></div>
         ${knobs}
-        <div class="wbs-mod-does">${escapeHtml(moduleIndex === 0 ? page.name : `${deckModule.column + 1}${deckModule.width > 1 ? `·${deckModule.column + deckModule.width}` : ''}`)}</div>
+        <div class="wbs-mod-does">${escapeMarkup(moduleIndex === 0 ? page.name : `${deckModule.column + 1}${deckModule.width > 1 ? `·${deckModule.column + deckModule.width}` : ''}`)}</div>
       </section>`;
     }).join('');
     this.element.innerHTML = `<div class="wbs-bay ir-bay sd-bay">${pages}${mods}</div>`;
@@ -143,11 +141,11 @@ export class StreamDeckView {
     this.paintValues();
   }
 
-  /** Gives the HTML of one key (red and green ink; CSS (Cascading Style Sheets) shows one). Why: render draws 36 keys. */
+  /** Gives the HTML (HyperText Markup Language) of one key (red and green ink; CSS (Cascading Style Sheets) shows one). Why: render draws 36 keys. */
   private keyHtml(keyIndex: number, key: DeckKey | null): string {
     const lines = key ? twoLines(key.label || key.path, KEY_COLUMNS) : ['', ''];
     const title = key ? `${key.label}: ${key.path} (${key.mode})${this.edit ? ', click to bind' : ''}` : this.edit ? 'Empty: click to bind' : 'Empty';
-    return `<button type="button" class="sd-key${key ? '' : ' sd-empty'}" data-sd-key="${keyIndex}" title="${escapeHtml(title)}">
+    return `<button type="button" class="sd-key${key ? '' : ' sd-empty'}" data-sd-key="${keyIndex}" title="${escapeMarkup(title)}">
       <span class="sd-ink sd-r">${lines.map((line) => dotName(line || ' ', KEY_COLUMNS, '', 'red')).join('')}</span>
       <span class="sd-ink sd-g">${lines.map((line) => dotName(line || ' ', KEY_COLUMNS, '', 'green')).join('')}</span></button>`;
   }
@@ -157,7 +155,7 @@ export class StreamDeckView {
     const columns = width * 8;
     return `<div class="wbs-mod-grp sd-knob-grp${deck.online ? '' : ' ir-idle'}" data-title="KNOB ${knobIndex + 1}">
       <div class="sd-screen" data-sd-screen="${knobIndex}" data-cols="${columns}">${dotName(knob ? knob.label : 'NONE', columns, '', 'yellow')}<span class="sd-val">${dotName('--', columns, '', 'red')}</span></div>
-      <div class="sd-knob" data-sd-knob="${knobIndex}" role="slider" tabindex="0" aria-label="${escapeHtml(knob ? knob.label : `knob ${knobIndex + 1}`)}" title="${escapeHtml(knob ? `${knob.label}: ${knob.path}. Turn it; click it${knob.home !== undefined ? ` for ${knob.home}` : ''}${this.edit ? ' (EDIT: click to bind)' : ''}` : this.edit ? 'Empty: click to bind' : 'Empty')}">${wheelArt(`sdKnob${knobIndex}`)}</div>
+      <div class="sd-knob" data-sd-knob="${knobIndex}" role="slider" tabindex="0" aria-label="${escapeMarkup(knob ? knob.label : `knob ${knobIndex + 1}`)}" title="${escapeMarkup(knob ? `${knob.label}: ${knob.path}. Turn it; click it${knob.home !== undefined ? ` for ${knob.home}` : ''}${this.edit ? ' (EDIT: click to bind)' : ''}` : this.edit ? 'Empty: click to bind' : 'Empty')}">${wheelArt(`sdKnob${knobIndex}`)}</div>
     </div>`;
   }
 
