@@ -50,3 +50,11 @@ The code for each check is in `rust/src/deck.rs`.
 | Smaller decks (5×3, 8×4) | The deck shows the top-left keys of the page. This is the wanted result. | `column < crate::COLUMNS && row < crate::ROWS` in the key loop |
 
 Last test by hand: no record. Last test on the device: no record (no device was available on 2026-12-12).
+
+## Test this repository alone
+
+A clone of this repository is enough: the shared crates come from git.
+
+```sh
+cargo test --locked --manifest-path rust/Cargo.toml
+```
