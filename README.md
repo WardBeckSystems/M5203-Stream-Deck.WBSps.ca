@@ -1,5 +1,37 @@
 # STREAM DECK
 
+<!-- made:blocks -->
+## Block diagrams
+
+Solid lines: audio or data. Dotted lines: side chain or control. What each block does: [BLOCKS.md](BLOCKS.md).
+
+### M5203 Stream Deck Keys and Pages
+
+```mermaid
+flowchart LR
+    M5203__device(["USB STREAM DECK"])
+    M5203__face(["XTM FACE"])
+    M5203__pages[("PAGES")]
+    M5203__action["KEY, KNOB ACTION"]
+    M5203__registry[("PARAMETER REGISTRY")]
+    M5203__values>"PAGE NOW"]
+    M5203__screen(["KEY PICTURES"])
+    M5203__poll(["FACE VALUES"])
+    M5203__device --> M5203__action
+    M5203__face --> M5203__action
+    M5203__action --> M5203__registry
+    M5203__registry --> M5203__values
+    M5203__values --> M5203__screen
+    M5203__values --> M5203__poll
+    M5203__pages --> M5203__screen
+    M5203__pages -.-> M5203__action
+    M5203__face -.-> M5203__pages
+    M5203__device -.-> M5203__pages
+    M5203__pages -.-> M5203__values
+```
+
+<!-- /made:blocks -->
+
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|

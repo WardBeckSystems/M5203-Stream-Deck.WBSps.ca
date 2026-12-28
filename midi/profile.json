@@ -31,7 +31,8 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "State",
+        "X-Blocks"
       ],
       "parameters": [
         {
@@ -41,6 +42,115 @@
           "max": 63.0,
           "step": 1.0,
           "unit": ""
+        }
+      ],
+      "blocks": [
+        {
+          "name": "M5203/device",
+          "label": "USB STREAM DECK",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M5203/face",
+          "label": "XTM FACE",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M5203/pages",
+          "label": "PAGES",
+          "role": "store",
+          "parameters": [
+            "streamdeck/page"
+          ]
+        },
+        {
+          "name": "M5203/action",
+          "label": "KEY, KNOB ACTION",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M5203/registry",
+          "label": "PARAMETER REGISTRY",
+          "role": "store",
+          "parameters": []
+        },
+        {
+          "name": "M5203/values",
+          "label": "PAGE NOW",
+          "role": "detector",
+          "parameters": []
+        },
+        {
+          "name": "M5203/screen",
+          "label": "KEY PICTURES",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M5203/poll",
+          "label": "FACE VALUES",
+          "role": "output",
+          "parameters": []
+        }
+      ],
+      "connections": [
+        {
+          "source": "M5203/device",
+          "destination": "M5203/action",
+          "control": false
+        },
+        {
+          "source": "M5203/face",
+          "destination": "M5203/action",
+          "control": false
+        },
+        {
+          "source": "M5203/action",
+          "destination": "M5203/registry",
+          "control": false
+        },
+        {
+          "source": "M5203/registry",
+          "destination": "M5203/values",
+          "control": false
+        },
+        {
+          "source": "M5203/values",
+          "destination": "M5203/screen",
+          "control": false
+        },
+        {
+          "source": "M5203/values",
+          "destination": "M5203/poll",
+          "control": false
+        },
+        {
+          "source": "M5203/pages",
+          "destination": "M5203/screen",
+          "control": false
+        },
+        {
+          "source": "M5203/pages",
+          "destination": "M5203/action",
+          "control": true
+        },
+        {
+          "source": "M5203/face",
+          "destination": "M5203/pages",
+          "control": true
+        },
+        {
+          "source": "M5203/device",
+          "destination": "M5203/pages",
+          "control": true
+        },
+        {
+          "source": "M5203/pages",
+          "destination": "M5203/values",
+          "control": true
         }
       ]
     }

@@ -1,0 +1,122 @@
+{
+ "format": 1,
+ "devices": [
+  {
+   "device": "M5203",
+   "title": "Stream Deck Keys and Pages",
+   "plugin": "streamdeck",
+   "source": [
+    "rust/src/lib.rs",
+    "rust/src/plugin.rs",
+    "rust/src/pages.rs",
+    "rust/src/store.rs",
+    "rust/src/deck.rs",
+    "rust/src/font.rs",
+    "web/deck.ts"
+   ],
+   "blocks": [
+    {
+     "id": "device",
+     "label": "USB STREAM DECK",
+     "role": "input",
+     "does": "First deck found on PUSH (feature `device`): keys, knobs, strip swipes; read every 50 ms"
+    },
+    {
+     "id": "face",
+     "label": "XTM FACE",
+     "role": "input",
+     "does": "POST /api/streamdeck press, turn, page, pages, push, reset"
+    },
+    {
+     "id": "pages",
+     "label": "PAGES",
+     "role": "store",
+     "does": "At most 64 pages of 36 keys and 6 knobs, saved in streamdeck.json",
+     "parameters": [
+      "streamdeck/page"
+     ]
+    },
+    {
+     "id": "action",
+     "label": "KEY, KNOB ACTION",
+     "role": "processor",
+     "does": "Latch, momentary, fire or set a value; a knob adds step × scale, push goes home"
+    },
+    {
+     "id": "registry",
+     "label": "PARAMETER REGISTRY",
+     "role": "store",
+     "does": "The bound parameters"
+    },
+    {
+     "id": "values",
+     "label": "PAGE NOW",
+     "role": "detector",
+     "does": "Value and lit state of each bound key and knob"
+    },
+    {
+     "id": "screen",
+     "label": "KEY PICTURES",
+     "role": "output",
+     "does": "Dot-matrix keys and knob strip, at each change and every 250 ms"
+    },
+    {
+     "id": "poll",
+     "label": "FACE VALUES",
+     "role": "output",
+     "does": "GET /api/streamdeck/values, four times a second"
+    }
+   ],
+   "connections": [
+    [
+     "device",
+     "action"
+    ],
+    [
+     "face",
+     "action"
+    ],
+    [
+     "action",
+     "registry"
+    ],
+    [
+     "registry",
+     "values"
+    ],
+    [
+     "values",
+     "screen"
+    ],
+    [
+     "values",
+     "poll"
+    ],
+    [
+     "pages",
+     "screen"
+    ],
+    [
+     "pages",
+     "action",
+     "control"
+    ],
+    [
+     "face",
+     "pages",
+     "control"
+    ],
+    [
+     "device",
+     "pages",
+     "control"
+    ],
+    [
+     "pages",
+     "values",
+     "control"
+    ]
+   ]
+  }
+ ]
+}
