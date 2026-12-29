@@ -1,5 +1,5 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* The STREAM DECK rack (Stream-Deck.WBSps.ca/web/index.ts): PAGES, then the page's keys, screens and knobs. Materials
+/* The STREAM DECK rack (SUB MODULE - Stream-Deck.WBSps.ca/web/index.ts): PAGES, then the page's keys, screens and knobs. Materials
    and ink from the theme tokens; a key is a little black screen, green and glowing while what it drives is on. */
 .sd-mod { gap: 4px; }
 .sd-list { display: flex; flex-direction: column; gap: 2px; }
