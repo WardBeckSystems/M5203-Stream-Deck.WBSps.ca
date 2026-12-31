@@ -103,7 +103,7 @@ pub(crate) fn clean_page(page: &Value, page_index: usize) -> Value {
             }
         } else {
             let mode = control["mode"].as_str().filter(|mode| matches!(*mode, "latch" | "momentary" | "action" | "set")).unwrap_or("latch");
-            cleaned.insert("mode".into(), json!(mode));
+            cleaned.insert("mode".into(), json!(crate::key_mode(path, Some(mode))));
             if !control["value"].is_null() {
                 cleaned.insert("value".into(), control["value"].clone());
             }
@@ -129,6 +129,16 @@ mod tests {
         assert_eq!(pages[0]["keys"][at(2, 1)]["path"], "coms/stn/3/talkback");
         assert_eq!(pages[0]["keys"][at(2, 1)]["mode"], "momentary");
         assert_eq!(pages[1]["knobs"][1]["path"], "faders/3/level");
+    }
+
+    /// A SOLO CLEAR key is momentary whatever was asked: a latch key would send false while its lamp is lit, and clear nothing.
+    #[test]
+    fn solo_clear_is_momentary() {
+        let page = clean_page(&json!({"keys": [{"path": "faders/listen_clear", "mode": "latch"}, {"path": "faders/1/solo"}]}), 0);
+        assert_eq!(page["keys"][0]["mode"], "momentary");
+        assert_eq!(page["keys"][1]["mode"], "latch");
+        assert_eq!(crate::key_mode("faders/listen_clear", None), "momentary");
+        assert_eq!(crate::key_mode("faders/1/solo", None), "latch");
     }
 
     #[test]

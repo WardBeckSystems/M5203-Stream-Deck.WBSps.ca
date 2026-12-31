@@ -127,6 +127,20 @@ fn parameter(path: &str) -> Option<wbs_plugin::params::Parameter> {
     wbs_plugin::params::find(path).map(|entry| entry.param)
 }
 
+/// The parameters that are a command with a lamp: each press sends true. `latch` sends the opposite of the lamp, so on SOLO
+/// CLEAR (lit while a SOLO, PFL or AFL key is in) it would send false and clear nothing.
+const COMMANDS_WITH_A_LAMP: [&str; 1] = ["faders/listen_clear"];
+
+/// Gives how a key on `path` acts: its own `mode` (none: latch), and always momentary on a command with a lamp.
+///
+/// Why: the press, the page from the editor and a saved file must agree.
+pub(crate) fn key_mode<'a>(path: &str, mode: Option<&'a str>) -> &'a str {
+    if COMMANDS_WITH_A_LAMP.contains(&path) {
+        return "momentary";
+    }
+    mode.unwrap_or("latch")
+}
+
 /// A key pressed (down) or released: the bound control does its action.
 ///
 /// Why: the face and the device send presses here. Errors: no parameter at the key's path.
@@ -135,7 +149,7 @@ pub fn press(key_index: usize, down: bool) -> Result<(), String> {
     let Some(path) = key["path"].as_str() else { return Ok(()) };
     let bound = parameter(path).ok_or_else(|| format!("no parameter {path}"))?;
     use wbs_plugin::params::Kind;
-    let mode = key["mode"].as_str().unwrap_or("latch");
+    let mode = key_mode(path, key["mode"].as_str());
     let result = match (&bound.kind, mode) {
         (Kind::Action, _) if down => wbs_plugin::params::set(path, &Value::Null).map(|_| ()),
         (Kind::Bool, "momentary") => wbs_plugin::params::set(path, &json!(down)).map(|_| ()),
