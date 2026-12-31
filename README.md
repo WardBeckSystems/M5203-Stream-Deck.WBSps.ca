@@ -73,8 +73,10 @@ Each key and each knob is connected to a control of the Audio Tap. You make thes
 | No. | Control | What it does |
 |---|---|---|
 | 1 | **Keys** | Work the control on their label. A LATCH key changes it at each push. A MOMENTARY key holds it on while you push. An ACTION key starts it. A SET key gives it a fixed value. |
-| 2 | **Knob screens** | Show the name of the control and its value now. NONE means that the knob is free. |
-| 3 | **KNOB 1 to KNOB 6** | Change the value by one step for each detent. A click sets the start value of the control, when the page has one. |
+| 2 | **PFL, AFL and SOLO keys** | On the page PFL AFL. Work the listen keys of faders 1 to 8 on the PFL AFL page. |
+| 3 | **SOLO CLEAR key** | On a key that you connect with EDIT. A key on faders/listen\_clear is always MOMENTARY. One push puts out every SOLO, PFL and AFL key. |
+| 4 | **Knob screens** | Show the name of the control and its value now. NONE means that the knob is free. |
+| 5 | **KNOB 1 to KNOB 6** | Change the value by one step for each detent. A click sets the start value of the control, when the page has one. |
 
 #### How to open the microphone of a station
 
@@ -123,7 +125,7 @@ This module has the list of the pages and the keys to change them. It also sends
 
 #### How it works
 
-The Audio Tap keeps the pages. The green name is the page that you see. With EDIT on, a click on a key or a knob connects it to a control and does not work it. PUSH TO STREAM DECK starts the USB device with the same pages. The first pages are INTERCOM and CONSOLE, with a blank page after them.
+The Audio Tap keeps the pages. The green name is the page that you see. With EDIT on, a click on a key or a knob connects it to a control and does not work it. PUSH TO STREAM DECK starts the USB device with the same pages. The first pages are INTERCOM, CONSOLE and PFL AFL.
 
 #### On the face
 
