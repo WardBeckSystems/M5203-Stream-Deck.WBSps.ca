@@ -53,6 +53,117 @@ STREAM DECK (model number **M5203**, on each of its faces) holds pages of keys a
 | PAGES | The pages, five on each screen; the page shown is green. The wheel (one page for each detent). EDIT, NEW, DEL. PUSH TO STREAM DECK and its lamp. |
 | Four modules two keys wide, one module one key wide | The page as the device has it: 9 columns × 4 rows of keys. Each module has a small screen and a knob below it (the narrow module has two: knobs 5 and 6). |
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+### M5203 Stream Deck Keys
+
+#### What it is for
+
+The five M5203 key modules show one page of a Stream Deck: 36 keys and 6 knobs. Use them to work controls from many buckets in one place, with or without the USB device.
+
+#### How it works
+
+Each key and each knob is connected to a control of the Audio Tap. You make these connections with EDIT on the pages module. The page on the screen and the page on the USB device are the same, and the Tap works both. A key is green while its control is on.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Keys** | Work the control on their label. A LATCH key changes it at each push. A MOMENTARY key holds it on while you push. An ACTION key starts it. A SET key gives it a fixed value. |
+| 2 | **Knob screens** | Show the name of the control and its value now. NONE means that the knob is free. |
+| 3 | **KNOB 1 to KNOB 6** | Change the value by one step for each detent. A click sets the start value of the control, when the page has one. |
+
+#### How to open the microphone of a station
+
+1. Go to the page with the talkback keys.
+2. Push the key of the station.
+3. Look at the colour of the key.
+
+**Result:** The key is green while the microphone is open.
+
+#### How to set a level with a knob
+
+1. Read the names on the knob screens.
+2. Drag the knob up for more, or down for less.
+3. Read the new value on the screen.
+
+**Result:** The control in the other bucket has the same value.
+
+#### How to connect a key to a control
+
+1. Push EDIT on the pages module.
+2. Click the key.
+3. Pick the module, then the control.
+4. Pick LATCH or MOMENTARY for a switch.
+5. Write a label of 12 characters at most.
+6. Push EDIT again.
+
+**Result:** The key shows the label and works the control.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| A push on a key opens a list. | EDIT is on. | Push EDIT to finish. The keys then work again. |
+| A key does nothing. | The key is empty, or its control does not run. | Look at its tooltip, and connect it again with EDIT. |
+| A knob screen shows -- in place of a value. | The knob is free, or the Tap has no value for it. | Connect the knob with EDIT. |
+
+#### Good to know
+
+- The narrow module at the right has one column of keys and KNOB 5 and KNOB 6.
+
+### M5203 Stream Deck Pages
+
+#### What it is for
+
+This module has the list of the pages and the keys to change them. It also sends the pages to a Stream Deck on the USB of this computer.
+
+#### How it works
+
+The Audio Tap keeps the pages. The green name is the page that you see. With EDIT on, a click on a key or a knob connects it to a control and does not work it. PUSH TO STREAM DECK starts the USB device with the same pages. The first pages are INTERCOM and CONSOLE, with a blank page after them.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Page list** | Shows five pages. Click one to go to it. With EDIT on, a click on the green name lets you write a new one, 16 characters at most. |
+| 2 | **Wheel** | Goes to the next or the previous page, one page for each detent. The ring of lamps shows the place in the list. |
+| 3 | **EDIT** | Turns the connection mode on or off. |
+| 4 | **NEW** | Adds a blank page after this page. |
+| 5 | **DEL** | Deletes this page. It asks you first. The last page stays. |
+| 6 | **DEVICE lamp** | Is green while the USB device runs the pages. It is red after an error, and the tooltip tells the reason. |
+| 7 | **PUSH TO STREAM DECK** | Sends the pages to the USB device and starts it. |
+
+#### How to make a page for a show
+
+1. Push NEW.
+2. Push EDIT.
+3. Click the green name and write the name of the show.
+4. Click each key that you need and pick its control.
+5. Push EDIT again.
+
+**Result:** The page is in the list, and its keys work.
+
+#### How to use the pages on a Stream Deck
+
+1. Connect the Stream Deck to the USB of the computer with the Tap.
+2. Push PUSH TO STREAM DECK.
+3. Look at the DEVICE lamp.
+
+**Result:** The lamp is green, and the device shows the page.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The DEVICE lamp is red. | The Tap does not find the device or cannot open it. | Hold the pointer on the lamp and read the reason. On Linux, a udev rule must let the Tap open the device. |
+| DEL is grey. | There is only one page. | Make another page with NEW first. |
+| The keys do not work any more. | EDIT is still on. | Push EDIT. |
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->
