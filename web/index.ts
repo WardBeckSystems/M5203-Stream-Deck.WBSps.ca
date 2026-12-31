@@ -289,7 +289,7 @@ export class StreamDeckView {
     if (pageItem) {
       const pageIndex = +pageItem.dataset.sdPage!;
       if (this.edit && pageIndex === deck.reply.page) {
-        openDotKeyboard({ title: 'PAGE NAME', value: this.page.name, max: 16, done: (name) => this.change((page) => { page.name = name || page.name; }) });
+        openDotKeyboard({ title: 'PAGE NAME', value: this.page.name, maximum: 16, done: (name) => this.change((page) => { page.name = name || page.name; }) });
         return;
       }
       deck.reply.page = pageIndex; deck.post({ page: pageIndex }); this.render();
@@ -332,7 +332,7 @@ export class StreamDeckView {
       if (!parameter) { this.change((page) => { page.keys[keyIndex] = null; }); return; }
       const label = (parameter.label.split(' · ').pop() ?? parameter.label).slice(0, 12);
       const finish = (mode: DeckKey['mode'], value?: unknown) =>
-        openDotKeyboard({ title: `KEY ${keyIndex + 1} LABEL`, value: label, max: 12, done: (typed) => this.change((page) => { page.keys[keyIndex] = { label: typed || label, path: parameter.path, mode, ...(value !== undefined ? { value } : {}) }; }) });
+        openDotKeyboard({ title: `KEY ${keyIndex + 1} LABEL`, value: label, maximum: 12, done: (typed) => this.change((page) => { page.keys[keyIndex] = { label: typed || label, path: parameter.path, mode, ...(value !== undefined ? { value } : {}) }; }) });
       requestAnimationFrame(() => {
         if (parameter.kind === 'action') { finish('action'); return; }
         if (parameter.kind === 'enum') {
@@ -350,7 +350,7 @@ export class StreamDeckView {
     await this.pick(anchor, ['number'], `KNOB ${knobIndex + 1}`, (parameter) => {
       if (!parameter) { this.change((page) => { page.knobs[knobIndex] = null; }); return; }
       const label = (parameter.label.split(' · ').slice(-2).join(' ')).slice(0, 12);
-      requestAnimationFrame(() => openDotKeyboard({ title: `KNOB ${knobIndex + 1} LABEL`, value: label, max: 12, done: (typed) => this.change((page) => { page.knobs[knobIndex] = { label: typed || label, path: parameter.path, scale: 1 }; }) }));
+      requestAnimationFrame(() => openDotKeyboard({ title: `KNOB ${knobIndex + 1} LABEL`, value: label, maximum: 12, done: (typed) => this.change((page) => { page.knobs[knobIndex] = { label: typed || label, path: parameter.path, scale: 1 }; }) }));
     });
   }
 
