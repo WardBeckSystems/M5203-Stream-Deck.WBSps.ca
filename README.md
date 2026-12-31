@@ -108,8 +108,8 @@ Open the XTM at [#streamdeck](https://xtm.wbsps.ca/#streamdeck). The [Ward-Beck 
 | PUSH TO STREAM DECK | Sends the pages to the device. The lamp is green while the device runs them and red on an error. |
 
 The first pages are INTERCOM (the stations' MIC and TALKBACK, OP / PROD TALK, SLATE, ALL OFF; the speakers and the
-talkback level on the knobs), CONSOLE (faders ON / SOLO / M1 / M2, headphones; the fader levels on the knobs) and a
-blank page.
+talkback level on the knobs), CONSOLE (faders ON / SOLO / M1 / M2, headphones; the fader levels on the knobs) and PFL
+AFL (faders PFL / AFL / SOLO, with room to fill).
 
 ## Ins and outs
 
@@ -204,7 +204,7 @@ Crate [`wbs-streamdeck`](https://github.com/WardBeckSystems/M5203-Stream-Deck.WB
 | `fn glyph(character: char) -> [u8; 7]` (`font`) | Gives the glyph of `character`: seven rows of five dots (bit 4 = the left dot). |
 | `fn lines(text: &str, columns: usize) -> Vec<String>` (`font`) | Breaks words into lines of at most `columns` characters. |
 | `fn draw(text: &str, left: i32, top: i32, dot: i32, mut pixel: impl FnMut(i32, i32))` (`font`) | Draws each lit dot of `text` at (`left`, `top`), with a dot pitch of `dot` pixels. |
-| `fn default_pages() -> Vec<Value>` | Gives the default pages: INTERCOM, CONSOLE, and a blank page to fill. |
+| `fn default_pages() -> Vec<Value>` | Gives the default pages: INTERCOM, CONSOLE and PFL AFL (with room to fill). |
 | `fn plug()` | Plugs STREAM DECK into the host, declares its parameter and reads the saved pages. |
 | `fn start()` | Reads the saved pages into the state. |
 | `const COLUMNS: usize = 9` | The columns of keys on the Stream Deck + XL. |

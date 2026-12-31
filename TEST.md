@@ -26,8 +26,8 @@ These checks need no device.
 
 1. Open CONTROL → STREAM DECK. Make sure that PAGES and five modules show (four two keys wide, one a key wide), and
    that INTERCOM is green. Each module shows M5203 at the top right.
-2. Turn the PAGES wheel. Make sure that CONSOLE shows, then PAGE 3, and that the keys follow.
-3. Push EDIT, then click an empty key on PAGE 3. Pick a module, a switch, LATCH and a label. Push EDIT again to stop.
+2. Turn the PAGES wheel. Make sure that CONSOLE shows, then PFL AFL, and that the keys follow.
+3. Push EDIT, then click an empty key on PFL AFL. Pick a module, a switch, LATCH and a label. Push EDIT again to stop.
    Press the key. Make sure that it lights green and the control that it drives changes.
 4. Turn a knob that is bound to a level. Make sure that its screen and the control follow. Click it. Make sure that
    it goes back to its home.
