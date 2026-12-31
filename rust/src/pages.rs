@@ -55,7 +55,7 @@ pub fn default_pages() -> Vec<Value> {
     for fader in 1..=8usize {
         let column = fader - 1;
         keys[at(column, 0)] = key(&format!("ON {fader}"), &format!("faders/{fader}/on"), "latch");
-        keys[at(column, 1)] = key(&format!("SOLO {fader}"), &format!("faders/{fader}/solo"), "latch");
+        keys[at(column, 1)] = key(&format!("SOLO {fader}"), &format!("faders/{fader}/solo"), "tap_or_hold");
         keys[at(column, 2)] = key(&format!("M1 {fader}"), &format!("faders/{fader}/m1"), "latch");
         keys[at(column, 3)] = key(&format!("M2 {fader}"), &format!("faders/{fader}/m2"), "latch");
     }
@@ -76,9 +76,9 @@ pub fn default_pages() -> Vec<Value> {
     let mut keys = vec![Value::Null; KEYS];
     for fader in 1..=8usize {
         let column = fader - 1;
-        keys[at(column, 0)] = key(&format!("PFL {fader}"), &format!("faders/{fader}/pfl"), "latch");
-        keys[at(column, 1)] = key(&format!("AFL {fader}"), &format!("faders/{fader}/afl"), "latch");
-        keys[at(column, 2)] = key(&format!("SOLO {fader}"), &format!("faders/{fader}/solo"), "latch");
+        keys[at(column, 0)] = key(&format!("PFL {fader}"), &format!("faders/{fader}/pfl"), "tap_or_hold");
+        keys[at(column, 1)] = key(&format!("AFL {fader}"), &format!("faders/{fader}/afl"), "tap_or_hold");
+        keys[at(column, 2)] = key(&format!("SOLO {fader}"), &format!("faders/{fader}/solo"), "tap_or_hold");
     }
     let listen = json!({"name": "PFL AFL", "keys": keys, "knobs": console["knobs"].clone()});
     vec![intercom, console, listen]
@@ -102,7 +102,7 @@ pub(crate) fn clean_page(page: &Value, page_index: usize) -> Value {
                 cleaned.insert("home".into(), json!(home));
             }
         } else {
-            let mode = control["mode"].as_str().filter(|mode| matches!(*mode, "latch" | "momentary" | "action" | "set")).unwrap_or("latch");
+            let mode = control["mode"].as_str().filter(|mode| matches!(*mode, "latch" | "momentary" | "tap_or_hold" | "action" | "set")).unwrap_or("latch");
             cleaned.insert("mode".into(), json!(crate::key_mode(path, Some(mode))));
             if !control["value"].is_null() {
                 cleaned.insert("value".into(), control["value"].clone());
@@ -129,6 +129,19 @@ mod tests {
         assert_eq!(pages[0]["keys"][at(2, 1)]["path"], "coms/stn/3/talkback");
         assert_eq!(pages[0]["keys"][at(2, 1)]["mode"], "momentary");
         assert_eq!(pages[1]["knobs"][1]["path"], "faders/3/level");
+        // The listen keys: a tap latches, a hold is momentary. The other keys of the console page still latch.
+        assert_eq!((pages[1]["keys"][at(0, 1)]["path"].as_str(), pages[1]["keys"][at(0, 1)]["mode"].as_str()), (Some("faders/1/solo"), Some("tap_or_hold")));
+        assert_eq!(pages[1]["keys"][at(0, 0)]["mode"], "latch");
+        for row in 0..3 {
+            assert_eq!(pages[2]["keys"][at(4, row)]["mode"], "tap_or_hold");
+        }
+    }
+
+    /// A saved page keeps the mode of each key: `tap_or_hold` is kept, and an older page with `latch` stays `latch`.
+    #[test]
+    fn a_saved_page_keeps_its_modes() {
+        let page = clean_page(&json!({"keys": [{"path": "faders/1/pfl", "mode": "tap_or_hold"}, {"path": "faders/1/afl", "mode": "latch"}]}), 0);
+        assert_eq!((page["keys"][0]["mode"].as_str(), page["keys"][1]["mode"].as_str()), (Some("tap_or_hold"), Some("latch")));
     }
 
     /// A SOLO CLEAR key is momentary whatever was asked: a latch key would send false while its lamp is lit, and clear nothing.

@@ -72,7 +72,7 @@ Each key and each knob is connected to a control of the Audio Tap. You make thes
 
 | No. | Control | What it does |
 |---|---|---|
-| 1 | **Keys** | Work the control on their label. A LATCH key changes it at each push. A MOMENTARY key holds it on while you push. An ACTION key starts it. A SET key gives it a fixed value. |
+| 1 | **Keys** | Work the control on their label. A LATCH key changes it at each push. A MOMENTARY key holds it on while you push. A TAP / HOLD key stays on after a short push, and is on only while you hold it after a long one; the SOLO, PFL and AFL keys of the first pages are such keys. An ACTION key starts it. A SET key gives it a fixed value. |
 | 2 | **PFL, AFL and SOLO keys** | On the page PFL AFL. Work the listen keys of faders 1 to 8 on the PFL AFL page. |
 | 3 | **SOLO CLEAR key** | On a key that you connect with EDIT. A key on faders/listen\_clear is always MOMENTARY. One push puts out every SOLO, PFL and AFL key. |
 | 4 | **Knob screens** | Show the name of the control and its value now. NONE means that the knob is free. |
@@ -99,7 +99,7 @@ Each key and each knob is connected to a control of the Audio Tap. You make thes
 1. Push EDIT on the pages module.
 2. Click the key.
 3. Pick the module, then the control.
-4. Pick LATCH or MOMENTARY for a switch.
+4. Pick LATCH, MOMENTARY or TAP / HOLD for a switch.
 5. Write a label of 12 characters at most.
 6. Push EDIT again.
 
@@ -263,7 +263,7 @@ POST /api/streamdeck          {"pages": [...]} | {"page": 2} | {"press": {"key":
 | Field | Limits |
 |---|---|
 | `pages` | 1 … 64 pages. A page name has max. 16 characters. A key or knob label has max. 12 characters. |
-| `pages[].keys[]` | `{label, path, mode, value?}`. `mode` is `latch`, `momentary`, `action` or `set`. |
+| `pages[].keys[]` | `{label, path, mode, value?}`. `mode` is `latch`, `momentary`, `tap_or_hold`, `action` or `set`. `tap_or_hold`: a press under 300 ms leaves the key on, a longer one is on only while held; the default pages use it for SOLO, PFL and AFL. An older Tap reads it as `latch`. |
 | `pages[].knobs[]` | `{label, path, scale?, home?}` |
 | `press` | `key` 0 … 35. `down` is true when you do not give it. |
 | `turn` | `knob` 0 … 5. `by` is the number of detents. `push: true` sets the home value. |

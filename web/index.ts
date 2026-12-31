@@ -339,7 +339,7 @@ export class StreamDeckView {
           openDotMenu(anchor, (parameter.options ?? []).map((option) => ({ value: option, label: option.toUpperCase() })), '', (option) => finish('set', option), undefined, 'the value it sets');
           return;
         }
-        openDotMenu(anchor, [{ value: 'latch', label: 'LATCH', title: 'each press flips it' }, { value: 'momentary', label: 'MOMENTARY', title: 'on while held' }], 'latch',
+        openDotMenu(anchor, [{ value: 'latch', label: 'LATCH', title: 'each press flips it' }, { value: 'momentary', label: 'MOMENTARY', title: 'on while held' }, { value: 'tap_or_hold', label: 'TAP / HOLD', title: 'a tap leaves it on; a hold is on while held (the listen keys)' }], 'latch',
           (chosen) => finish(chosen as DeckKey['mode']), undefined, 'how it acts');
       });
     });

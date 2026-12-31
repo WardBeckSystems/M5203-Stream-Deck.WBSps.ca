@@ -16,7 +16,7 @@ import { tapBase } from '../../src/core/tap-base';
 const DAEMON = tapBase();
 
 /** A key bound to a parameter, as the Tap keeps it. Why: the type of a page's key. */
-export interface DeckKey { label: string; path: string; mode: 'latch' | 'momentary' | 'action' | 'set'; value?: unknown }
+export interface DeckKey { label: string; path: string; mode: 'latch' | 'momentary' | 'tap_or_hold' | 'action' | 'set'; value?: unknown }
 /** A knob bound to a number parameter. Why: the type of a page's knob. */
 export interface DeckKnob { label: string; path: string; scale: number; home?: number }
 /** One page: a name, 36 keys and 6 knobs (null = empty). Why: the type of a page. */

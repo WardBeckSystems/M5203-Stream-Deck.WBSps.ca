@@ -35,6 +35,8 @@ const YELLOW: (Rgb<u8>, Rgb<u8>) = (Rgb([250, 204, 21]), Rgb([40, 32, 4]));
 
 /// Sets the device state to not found, with the error. Why: the face's PUSH lamp shows the error.
 fn fail(error: impl std::fmt::Display) {
+    // A deck that went away sends no release: let go of what it held.
+    crate::release_all();
     crate::set_device(json!({"found": false, "pushed": false, "kind": "", "serial": "", "error": error.to_string()}));
 }
 
