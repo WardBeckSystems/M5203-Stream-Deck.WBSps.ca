@@ -192,22 +192,7 @@ Hold the model number M5203 for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#streamdeck](https://xtm.wbsps.ca/#streamdeck). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
 
-**M5203 Stream Deck Keys**
-
-1. PUSH a key to work its control.
-2. WATCH it light green while that is on.
-3. TURN KNOB 1 to set its value.
-4. WATCH the screen above it. The value follows.
-
-**M5203 Stream Deck Pages**
-
-1. TURN the wheel to pick a page.
-2. PUSH EDIT.
-3. PICK a key on the page.
-4. PICK what it drives in the list.
-5. PUSH EDIT again to finish.
-6. PUSH the PUSH TO STREAM DECK key.
-7. WATCH the DEVICE lamp turn green.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 ## Controls
