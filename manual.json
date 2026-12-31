@@ -8,7 +8,7 @@
       "controls": [
         {
           "name": "Keys",
-          "does": "Work the control on their label. A LATCH key changes it at each push. A MOMENTARY key holds it on while you push. An ACTION key starts it. A SET key gives it a fixed value.",
+          "does": "Work the control on their label. A LATCH key changes it at each push. A MOMENTARY key holds it on while you push. A TAP / HOLD key stays on after a short push, and is on only while you hold it after a long one; the SOLO, PFL and AFL keys of the first pages are such keys. An ACTION key starts it. A SET key gives it a fixed value.",
           "match": [
             ".sd-key"
           ]
@@ -63,7 +63,7 @@
             "Push EDIT on the pages module.",
             "Click the key.",
             "Pick the module, then the control.",
-            "Pick LATCH or MOMENTARY for a switch.",
+            "Pick LATCH, MOMENTARY or TAP / HOLD for a switch.",
             "Write a label of 12 characters at most.",
             "Push EDIT again."
           ],
