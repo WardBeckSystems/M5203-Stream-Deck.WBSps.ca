@@ -1,7 +1,7 @@
 [package]
 name = "wbs-streamdeck"
 description = "STREAM DECK (the XTM's CONTROL → STREAM DECK rack): pages of 36 keys and 6 knobs bound to the Tap's parameters, and PUSH TO STREAM DECK (an Elgato Stream Deck driven over USB HID, feature `device`)"
-version = "26.12.30"
+version = "26.12.31"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
