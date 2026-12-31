@@ -123,7 +123,7 @@ pub fn values() -> Value {
 }
 
 /// Gives the parameter at `path`. Why: `press` and `turn` need its kind and its range.
-fn parameter(path: &str) -> Option<wbs_plugin::params::Param> {
+fn parameter(path: &str) -> Option<wbs_plugin::params::Parameter> {
     wbs_plugin::params::find(path).map(|entry| entry.param)
 }
 

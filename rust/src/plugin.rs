@@ -5,7 +5,7 @@
 //! Why a separate file: the host contract (wbs-plugin) stays apart from the rack's state. Used by: lib.rs (`plug`),
 //! the host (it calls `wbs_streamdeck::plug`).
 
-use wbs_plugin::reply::loads_obj;
+use wbs_plugin::reply::loads_object;
 use wbs_plugin::{json_reply, Plugin, RouteResult};
 
 /// The STREAM DECK plugin. Why: the host routes /api/streamdeck to it.
@@ -42,7 +42,7 @@ impl Plugin for StreamDeckPlugin {
     }
     /// Answers POST /api/streamdeck. Why: the face, the editor and the API (Application Programming Interface) card change the rack here.
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
-        (path == "/api/streamdeck").then(|| loads_obj(body).and_then(|posted| crate::post(&posted)).map(|reply| json_reply(&reply)))
+        (path == "/api/streamdeck").then(|| loads_object(body).and_then(|posted| crate::post(&posted)).map(|reply| json_reply(&reply)))
     }
 }
 
@@ -58,9 +58,9 @@ pub fn plug() {
 /// Gives the rack's own parameters: the page shown (`streamdeck/page`).
 ///
 /// Why: IS-07, IS-12, the API card and LOGIC can then change the page.
-pub fn params() -> Vec<wbs_plugin::params::Param> {
-    use wbs_plugin::params::Param;
-    vec![Param::number("streamdeck", "streamdeck/page", "STREAM DECK · PAGE", 0.0, (crate::MOST_PAGES - 1) as f64, "", 1.0)
+pub fn params() -> Vec<wbs_plugin::params::Parameter> {
+    use wbs_plugin::params::Parameter;
+    vec![Parameter::number("streamdeck", "streamdeck/page", "STREAM DECK · PAGE", 0.0, (crate::MOST_PAGES - 1) as f64, "", 1.0)
         .read("/api/streamdeck", "/page")
         .write("/api/streamdeck", r#"{"page": $v}"#)]
 }

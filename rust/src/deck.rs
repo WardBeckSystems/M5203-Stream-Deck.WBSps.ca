@@ -70,7 +70,7 @@ fn run() {
     };
     let _ = device.set_brightness(80);
     crate::set_device(json!({"found": true, "pushed": true, "kind": format!("{kind:?}"), "serial": serial, "error": ""}));
-    wbs_log::info("streamdeck", &format!("driving the {kind:?} {serial}"));
+    wbs_log::information("streamdeck", &format!("driving the {kind:?} {serial}"));
     let reader = device.get_reader();
     let device_columns = kind.column_count().max(1) as usize;
     let mut drawn: Vec<String> = vec![String::new(); kind.key_count() as usize];
