@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The pages: the three default pages (INTERCOM, CONSOLE, a blank page) and the clean-up of a page from the editor or
+//! The pages: the three default pages (INTERCOM, CONSOLE, PFL AFL) and the clean-up of a page from the editor or
 //! from the file.
 //!
 //! Why a separate file: the page data and its rules are one job. lib.rs holds the state and the actions, store.rs the file.
@@ -24,7 +24,7 @@ fn at(column: usize, row: usize) -> usize {
     row * COLUMNS + column
 }
 
-/// Gives the default pages: INTERCOM, CONSOLE, and a blank page to fill.
+/// Gives the default pages: INTERCOM, CONSOLE and PFL AFL (with room to fill).
 ///
 /// Why: the user asked for one page of each (user, 2026-12-12: "make one of each"). The Tap uses them at the first
 /// start and after POST `reset`.
@@ -71,8 +71,17 @@ pub fn default_pages() -> Vec<Value> {
     knobs[5] = knob("HP CEILING", "headphones/ceiling");
     let console = json!({"name": "CONSOLE", "keys": keys, "knobs": knobs});
 
-    let blank = json!({"name": "PAGE 3", "keys": vec![Value::Null; KEYS], "knobs": vec![Value::Null; KNOBS]});
-    vec![intercom, console, blank]
+    // PFL AFL: the listen keys beside SOLO of the console page, faders 1 … 8 (PFL is pre-fader listen, AFL after-fader
+    // listen). The CONSOLE page has no free row for them. The knobs are the levels of the same faders.
+    let mut keys = vec![Value::Null; KEYS];
+    for fader in 1..=8usize {
+        let column = fader - 1;
+        keys[at(column, 0)] = key(&format!("PFL {fader}"), &format!("faders/{fader}/pfl"), "latch");
+        keys[at(column, 1)] = key(&format!("AFL {fader}"), &format!("faders/{fader}/afl"), "latch");
+        keys[at(column, 2)] = key(&format!("SOLO {fader}"), &format!("faders/{fader}/solo"), "latch");
+    }
+    let listen = json!({"name": "PFL AFL", "keys": keys, "knobs": console["knobs"].clone()});
+    vec![intercom, console, listen]
 }
 
 /// Makes a page complete: a name, exactly 36 keys and 6 knobs (each an object with a path, or null).
