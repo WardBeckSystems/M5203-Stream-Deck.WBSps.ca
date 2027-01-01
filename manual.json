@@ -20,8 +20,8 @@
         },
         {
           "name": "SOLO CLEAR key",
-          "where": "On a key that you connect with EDIT",
-          "does": "A key on faders/listen_clear is always MOMENTARY. One push puts out every SOLO, PFL and AFL key."
+          "where": "On the page PFL AFL, in the narrow module; or on a key that you connect with EDIT",
+          "does": "A key on faders/listen_clear is always MOMENTARY. One push puts out every SOLO, PFL and AFL key. The key is lit while one of them is on."
         },
         {
           "name": "Knob screens",
