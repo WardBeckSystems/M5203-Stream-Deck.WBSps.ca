@@ -74,7 +74,7 @@ Each key and each knob is connected to a control of the Audio Tap. You make thes
 |---|---|---|
 | 1 | **Keys** | Work the control on their label. A LATCH key changes it at each push. A MOMENTARY key holds it on while you push. A TAP / HOLD key stays on after a short push, and is on only while you hold it after a long one; the SOLO, PFL and AFL keys of the first pages are such keys. An ACTION key starts it. A SET key gives it a fixed value. |
 | 2 | **PFL, AFL and SOLO keys** | On the page PFL AFL. Work the listen keys of faders 1 to 8 on the PFL AFL page. |
-| 3 | **SOLO CLEAR key** | On a key that you connect with EDIT. A key on faders/listen\_clear is always MOMENTARY. One push puts out every SOLO, PFL and AFL key. |
+| 3 | **SOLO CLEAR key** | On the page PFL AFL, in the narrow module; or on a key that you connect with EDIT. A key on faders/listen\_clear is always MOMENTARY. One push puts out every SOLO, PFL and AFL key. The key is lit while one of them is on. |
 | 4 | **Knob screens** | Show the name of the control and its value now. NONE means that the knob is free. |
 | 5 | **KNOB 1 to KNOB 6** | Change the value by one step for each detent. A click sets the start value of the control, when the page has one. |
 

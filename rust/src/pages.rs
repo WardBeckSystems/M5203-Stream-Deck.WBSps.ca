@@ -80,6 +80,9 @@ pub fn default_pages() -> Vec<Value> {
         keys[at(column, 1)] = key(&format!("AFL {fader}"), &format!("faders/{fader}/afl"), "tap_or_hold");
         keys[at(column, 2)] = key(&format!("SOLO {fader}"), &format!("faders/{fader}/solo"), "tap_or_hold");
     }
+    // SOLO CLEAR, on the narrow module: each press sends true, which puts every SOLO, PFL and AFL key out (XTM (Ward-Beck
+    // XTM console) issue 404). The key is lit while one of them is in.
+    keys[at(8, 0)] = key("SOLO CLEAR", "faders/listen_clear", "momentary");
     let listen = json!({"name": "PFL AFL", "keys": keys, "knobs": console["knobs"].clone()});
     vec![intercom, console, listen]
 }
@@ -135,6 +138,10 @@ mod tests {
         for row in 0..3 {
             assert_eq!(pages[2]["keys"][at(4, row)]["mode"], "tap_or_hold");
         }
+        // SOLO CLEAR is a command with a lamp: a press always sends true, also while the key is lit.
+        let clear = &pages[2]["keys"][at(8, 0)];
+        assert_eq!((clear["path"].as_str(), clear["mode"].as_str()), (Some("faders/listen_clear"), Some("momentary")));
+        assert!(crate::held::Manner::of("momentary").is_some_and(|manner| manner.turns_on_at_press(true)));
     }
 
     /// A saved page keeps the mode of each key: `tap_or_hold` is kept, and an older page with `latch` stays `latch`.
